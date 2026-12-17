@@ -45,6 +45,7 @@
 - 入れる仕組み：`.github/workflows/appstore-prepare.yml`。`docs/appstore/prepare-request.txt` を書き換えて push すると動く。審査には出さない
 - ページ：`python3 site/build.py` で `site/public/notecue/` を作る。公開は `.github/workflows/deploy-site.yml`（tower の鍵が要る。作業ブランチからは `site/deploy-request.txt` を書き換えて push）
 - 画面写真：CI の画面写真を材料に `python3 design/appstore/shots.py <フォルダ>` で作る（黒い背景・短い見出し）
+- ヘッダーと検索結果の画像・動画：`python3 design/appstore/creative.py <フォルダ>` → `docs/appstore/creative/<言語>/`（header・search の png と mp4）。App Store Connect に入れるのは持ち主（バージョンのページ →「Header and Search Results」。言語ごとに入れる）
 
 ## 守ること
 
