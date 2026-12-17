@@ -2,26 +2,27 @@
 
 2026-12-17 更新。持ち主は iPhone だけで作業している（Mac・Windows なし）。
 
-## 今の状態
+## 今の状態（2026-12-17 の夜）
 
 - **2026-12-17 に持ち主の「GO」が出た。実装中。**（iPhone Duo の縦の列の案は指定がなかったので、見本どおりの案B＝記号の下に言葉、で進めている）
-- できているもの：
-  - 画面を持たない部分（`iOS/Core`）：pptx の読み取り、保存、めくり、タイマー。テスト 24件が Linux と CI で通る
-  - アプリ本体（`iOS/NoteCue`）：S-01〜S-05 の画面、日英の文面、色、サンプルの資料。**まだ Mac でビルドが通ったことを確かめていない**（CI の Mac ランナーが順番待ちのまま）
-  - CI（`.github/workflows/ci.yml`）：取り込みのテスト（Linux）と、シミュレータでのビルド・画面写真（Mac）
-  - TestFlight の手順（`.github/workflows/testflight.yml`）。まだ動かしていない
-  - アイコン3案（`design/icon/`）。仮に B案を入れてある
-  - App Store の文面とプライバシーポリシーの下書き（`docs/appstore/`）
-- 小さな絵は「スライドの中のいちばん大きい画像」で作る形にした（設計書4章）。iOS 標準の表示機能で描けるかは、CI の試作テストで確かめる途中
+- 確かめたこと：
+  - `iOS/Core`：テスト 24件が Linux と CI で通る
+  - アプリ本体：Xcode 27.3 と 26.6 の両方でビルドが通る。画面写真のテストは Xcode 26（iPhone・iPad）で全部成功
+  - TestFlight：最初の送信が成功し、持ち主の iPhone で動いた（runway の仕組みを `runner: xcode-27` で呼ぶ）
+  - 小さな絵：WKWebView では pptx を描けない（試作で確認）。「スライドの中のいちばん大きい画像」を目印にする形に決定
+  - ページ：https://seventh-well.com/notecue/ （日英の紹介・サポート・プライバシーポリシー）を公開済み。tower の `projects/notecue.toml` で鍵を配っている
+- まだ確かめていないこと：
+  - **iPhone Duo の縦の列**（案B）。Xcode 27 のシミュレータが遅く、CI が時間切れで写真が残らなかった。CI は Duo を最初に撮る順に直してある
+  - 見直しの指摘の直し（取り込みの「やめる」、操作先の切り替え、ダークのスイッチ、横向きの番号と題など）は、Xcode 26 でビルドが通るところまで。画面写真での確認はまだ
+- CI の Mac は順番待ちが 20〜75分ある。PR のブランチに push すると ci がやり直しになるので、push はまとめる
 
 ## 次にやること（順番どおり）
 
-1. CI の Mac のビルドを通す（`gh api repos/kajisho5/notecue/actions/runs` で結果を見る。エラーは1つずつ直す）
-2. CI が撮った画面写真（artifact `screens-…`）を、見本（`design/mocks/`）と見比べて直す。ライトとダーク、最大の文字サイズ、英語も見る
-3. iPhone Duo：Xcode 27 のランナー（`xcode-27`）で撮った画面写真で、縦の列を確かめる。独自の見た目のボタンは `ToolbarItem { … }.axisBehavior(.verticalPreferred)`（iOS 27.1 以降）で縦の列に入れられる（Apple の資料で確認。まだ試していない）。いま縦の列がありうるかは `@Environment(\.toolbarVerticalEdge)`
-4. runway につなぐ（下の「runway につなぐ」）→ TestFlight に送る
-5. swiftui-pro のスキルでコードを見直す。design-check-skill で実物の画面写真を監査する
-6. App Store の準備（`docs/appstore/listing-draft.md` を runway の `templates/appstore/` の形にする）。審査に出すボタンだけ持ち主が押す
+1. CI の画面写真（artifact `screens-…`）で、iPhone Duo の縦の列と、上の「まだ確かめていないこと」を見る。ずれは直す
+2. design-check-skill で実物の画面写真を監査する
+3. App Store 用の画面写真を作る：`python3 design/appstore/shots.py <CI の画面写真のフォルダ>` → `docs/appstore/listing.json` の `screenshots.sets` に書く（言語ごとの組は `"locale"` を付ける）
+4. `iOS/appstore-request.txt` を書いて push → App Store Connect に文面・価格・配る国・画面写真・ビルドが入る（審査には出さない）
+5. 持ち主に、審査の前の手作業（下の「持ち主に Apple 側で頼むこと」）を頼む。審査に出すボタンは持ち主が押す
 
 ## runway につなぐ（済み・2026-12-17）
 

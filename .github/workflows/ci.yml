@@ -39,6 +39,7 @@ jobs:
         runner: [xcode-27, macos-26]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
+    # 撮影の段は「!cancelled()」にする。「always()」だと、打ち切ったあとも最後まで撮り続けて次の実行をふさぐ。
     steps:
       - uses: actions/checkout@v6
       - name: Xcode を選ぶ
@@ -64,38 +65,38 @@ jobs:
       - name: iPhone Duo（ライト）
         run: iOS/tools/ci_screens.sh 'iPhone Duo' duo-light light ja
       - name: iPhone Duo（ダーク）
-        if: always()
+        if: ${{ !cancelled() }}
         run: iOS/tools/ci_screens.sh 'iPhone Duo' duo-dark dark ja
       - name: iPhone（ライト）
-        if: always()
+        if: ${{ !cancelled() }}
         run: iOS/tools/ci_screens.sh 'iPhone 1[678] Pro' iphone-light light ja
       - name: iPhone（ダーク）
-        if: always() && matrix.runner == 'macos-26'
+        if: ${{ !cancelled() && matrix.runner == 'macos-26' }}
         run: iOS/tools/ci_screens.sh 'iPhone 1[678] Pro' iphone-dark dark ja
       - name: iPhone（最大の文字サイズ）
-        if: always() && matrix.runner == 'macos-26'
+        if: ${{ !cancelled() && matrix.runner == 'macos-26' }}
         run: iOS/tools/ci_screens.sh 'iPhone 1[678] Pro' iphone-ax5 light ja accessibility-extra-extra-extra-large
       - name: iPhone（英語）
-        if: always() && matrix.runner == 'macos-26'
+        if: ${{ !cancelled() && matrix.runner == 'macos-26' }}
         run: iOS/tools/ci_screens.sh 'iPhone 1[678] Pro' iphone-en light en
       - name: iPad（ライト）
-        if: always()
+        if: ${{ !cancelled() }}
         run: iOS/tools/ci_screens.sh 'iPad Pro 13-inch.*' ipad-light light ja
       - name: iPad（ダーク）
-        if: always() && matrix.runner == 'macos-26'
+        if: ${{ !cancelled() && matrix.runner == 'macos-26' }}
         run: iOS/tools/ci_screens.sh 'iPad Pro 13-inch.*' ipad-dark dark ja
       # App Store の画面写真の材料（英語）。1つの機械で撮れば足りる。
       - name: iPhone（英語・ダーク）
-        if: always() && matrix.runner == 'macos-26'
+        if: ${{ !cancelled() && matrix.runner == 'macos-26' }}
         run: iOS/tools/ci_screens.sh 'iPhone 1[678] Pro' iphone-en-dark dark en
       - name: iPad（英語）
-        if: always() && matrix.runner == 'macos-26'
+        if: ${{ !cancelled() && matrix.runner == 'macos-26' }}
         run: iOS/tools/ci_screens.sh 'iPad Pro 13-inch.*' ipad-en light en
       - name: iPad（英語・ダーク）
-        if: always() && matrix.runner == 'macos-26'
+        if: ${{ !cancelled() && matrix.runner == 'macos-26' }}
         run: iOS/tools/ci_screens.sh 'iPad Pro 13-inch.*' ipad-en-dark dark en
       - name: 小さな絵の試作（WKWebView で pptx を描けるか）
-        if: always() && matrix.runner == 'macos-26'
+        if: ${{ !cancelled() && matrix.runner == 'macos-26' }}
         continue-on-error: true
         run: iOS/tools/ci_screens.sh 'iPhone 1[678] Pro' probe light ja large ThumbnailProbeTests
       - uses: actions/upload-artifact@v6
