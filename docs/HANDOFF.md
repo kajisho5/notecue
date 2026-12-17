@@ -23,16 +23,16 @@
 5. swiftui-pro のスキルでコードを見直す。design-check-skill で実物の画面写真を監査する
 6. App Store の準備（`docs/appstore/listing-draft.md` を runway の `templates/appstore/` の形にする）。審査に出すボタンだけ持ち主が押す
 
-## runway につなぐ（まだ）
+## runway につなぐ（済み・2026-12-17）
 
-このセッションからは runway に書き込めなかった（権限がない）。次のどちらかが要る。
-
-- 持ち主が runway への書き込みを許可する → Claude が `repos.txt` に `kajisho5/notecue` を足して push（sync-secrets が動く）、Actions「apple-bundle-id」で Bundle ID を登録
-- または持ち主が自分でやる（下の「持ち主に Apple 側で頼むこと」の前に）
+- runway の `repos.txt` に `kajisho5/notecue` を足した（鍵の配布 sync-secrets は成功）
+- Actions「apple-bundle-id」で Bundle ID `io.github.kajisho5.notecue` を登録した（成功）
+- App Store Connect のアプリ記録は、持ち主が作ったと連絡あり（名前 NoteCue、SKU `notecue`）。Claude 側ではまだ確かめていない。最初の TestFlight 送信で分かる
+- TestFlight に送るには `iOS/testflight-request.txt` を足して push する（まだ送っていない。Mac でのビルドが通ってから）
 
 ## 持ち主に決めてもらうこと
 
-- アイコン（A・B・C）
+- アイコンは B案で進める（「おまかせ」と言われたため。変えたければ `design/icon/` の A・C に差し替え）
 - 価格、配る国（EU の27か国を外すか）、著作権の表示、サポートとプライバシーポリシーの URL（`docs/appstore/listing-draft.md` の「未定」）
 - 設計書2章「Claude が補った点」と、16章の末尾「監査で足した動き」（違っていれば直す）
 
@@ -51,11 +51,8 @@
 
 ## 持ち主に Apple 側で頼むこと
 
-playbook の 3-1 のとおり。Bundle ID は `io.github.kajisho5.notecue`。
-
-1. https://developer.apple.com/account/resources/identifiers/list → 「＋」→「App IDs」→「App」→ Bundle ID を入れて「Register」
-2. https://appstoreconnect.apple.com/apps → 「＋」→「新規 App」→ 名前「NoteCue」・主な言語 English (U.S.)・Bundle ID・SKU →「作成」
-3. 出てきた Apple ID（数字）を Claude に伝える
+- Bundle ID の登録とアプリ記録の作成は済み
+- App Store の準備に入るとき、Apple ID（数字）を教えてもらう。場所：https://appstoreconnect.apple.com/apps → NoteCue →「アプリ情報」→「Apple ID」
 
 ## 見本の作り直し方
 
