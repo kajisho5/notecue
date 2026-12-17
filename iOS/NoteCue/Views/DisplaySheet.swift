@@ -5,6 +5,7 @@ import NoteCueCore
 struct DisplaySheet: View {
     @Environment(PrompterModel.self) private var model
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.colorScheme) private var colorScheme
     @AppStorage(DisplayKeys.textScaleIndex) private var textScaleIndex = DisplayOptions.defaultTextScaleIndex
     @AppStorage(DisplayKeys.lineSpacingIndex) private var lineSpacingIndex = DisplayOptions.defaultLineSpacingIndex
     @AppStorage(DisplayKeys.skipHidden) private var skipHidden = true
@@ -23,14 +24,14 @@ struct DisplaySheet: View {
                                 .foregroundStyle(Color.subText)
                         }
                         HStack(spacing: 12) {
-                            Text(verbatim: L.sizeGlyph).font(.footnote.weight(.semibold))
+                            Text(verbatim: L.sizeGlyph).font(.footnote.weight(.semibold)).accessibilityHidden(true)
                             Slider(value: Binding(get: { Double(textScaleIndex) },
                                                   set: { textScaleIndex = Int($0.rounded()) }),
                                    in: 0 ... Double(DisplayOptions.textScales.count - 1), step: 1)
                                 .tint(.primary)
                                 .accessibilityLabel(L.textSize)
                                 .accessibilityValue(L.textScaleName(textScaleIndex))
-                            Text(verbatim: L.sizeGlyph).font(.title2.weight(.semibold))
+                            Text(verbatim: L.sizeGlyph).font(.title2.weight(.semibold)).accessibilityHidden(true)
                         }
                         .accessibilityElement(children: .contain)
                     }
@@ -76,8 +77,9 @@ struct DisplaySheet: View {
                         @unknown default: break
                         }
                     }
+                    // ダークで白い面にすると白いつまみが見えなくなるので、灰色にする。
                     Toggle(L.skipHiddenSlides, isOn: $skipHidden)
-                        .tint(.primary)
+                        .tint(colorScheme == .dark ? Color(white: 0.56) : Color.primary)
                 }
             }
             .navigationTitle(L.textAndTime)
@@ -127,8 +129,10 @@ struct DisplaySheet: View {
         } label: {
             Image(systemName: symbol)
                 .font(.body.weight(.semibold))
-                .frame(width: 48, height: 36)
+                .frame(width: 48, height: 44)
                 .contentShape(Rectangle())
+                // 枠の大きさが決まっているので、記号の拡大はここまでにする（重なりを防ぐ）。
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
         .buttonStyle(.plain)
         .buttonRepeatBehavior(.enabled)

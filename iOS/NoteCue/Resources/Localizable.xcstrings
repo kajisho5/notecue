@@ -1294,6 +1294,23 @@
         }
       }
     },
+    "settings.privacyURL": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "https://seventh-well.com/notecue/en/privacy/"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "https://seventh-well.com/notecue/privacy/"
+          }
+        }
+      }
+    },
     "settings.title": {
       "extractionState": "manual",
       "localizations": {

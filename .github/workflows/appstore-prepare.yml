@@ -1,0 +1,55 @@
+# App Store：NoteCue を「審査に出す直前」まで用意する（scripts/asc_appstore.py）。審査には出さない。
+# docs/appstore/listing.json の中身（日本語・英語の文面、カテゴリ、年齢、著作権、審査メモ、価格、配る国）を入れ、
+# 画面写真を上げ、ビルドを付ける。何回動かしてもよい。手でやる残りは、毎回いちばん下に出る。
+# 審査に出すボタン（Add for Review → Submit for Review）は持ち主が押す。
+# 動かし方：main に入ったあとは Actions の「appstore-prepare」→ Run workflow。
+#           その前は、作業ブランチで iOS/appstore-request.txt を変えて push。
+name: appstore-prepare
+
+on:
+  push:
+    branches: [kajisho5/keen-galileo-1zemy5]
+    paths: [iOS/appstore-request.txt]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "App Store のバージョン（空なら listing.json）"
+        type: string
+        default: ""
+      build:
+        description: "TestFlight のビルド番号（空なら listing.json）"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: appstore-prepare
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    # Apple がビルドを処理し終えるのを最大30分待つ。
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Python の道具（PyJWT 2.15.1、cryptography 50.0.2）
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet "PyJWT==2.15.1" "cryptography==50.0.2"
+      - name: App Store のバージョンを用意する（審査には出さない）
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          VERSION: ${{ inputs.version }}
+          BUILD: ${{ inputs.build }}
+        run: |
+          args=(--listing docs/appstore/listing.json)
+          [ -z "$VERSION" ] || args+=(--version "$VERSION")
+          [ -z "$BUILD" ] || args+=(--build "$BUILD")
+          "$RUNNER_TEMP/venv/bin/python" -I scripts/asc_appstore.py "${args[@]}"

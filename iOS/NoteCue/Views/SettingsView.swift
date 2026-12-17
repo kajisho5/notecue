@@ -60,8 +60,10 @@ struct TextPage: View {
 }
 
 enum AppInfo {
-    /// プライバシーポリシーの置き場所。
-    static let privacyPolicyURL = URL(string: "https://seventh-well.com/notecue/privacy/")!
+    /// プライバシーポリシーの置き場所（言語ごとのページ）。
+    @MainActor static var privacyPolicyURL: URL {
+        URL(string: L.privacyPolicyURL) ?? URL(string: "https://seventh-well.com/notecue/privacy/")!
+    }
 
     static var version: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""

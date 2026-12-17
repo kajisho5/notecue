@@ -173,6 +173,7 @@ enum L {
     static var howToUseBody: String { tr("settings.howTo.body") }
     static var openSample: String { tr("settings.openSample") }
     static var privacyPolicy: String { tr("settings.privacy") }
+    static var privacyPolicyURL: String { tr("settings.privacyURL") }
     static var licenses: String { tr("settings.licenses") }
     static var version: String { tr("settings.version") }
     static var privacyNote: String { tr("settings.privacyNote", device) }

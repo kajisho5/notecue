@@ -1,6 +1,6 @@
 # App Store に出す文面（下書き）
 
-2026-12-17。まだ App Store Connect には入れていない。**太字の「未定」は持ち主が決める。**
+2026-12-17。まだ App Store Connect には入れていない。価格・配る国・著作権・URL は持ち主が 2026-12-17 に決めた。App Store Connect に入れる実物は `listing.json`（このファイルを直したら `listing.json` も直す）。
 
 | 項目 | 中身 |
 |---|---|
@@ -9,11 +9,11 @@
 | 主な言語 | English (U.S.)。日本語も入れる |
 | カテゴリ | 第1：仕事効率化（Productivity）／第2：ビジネス（Business） |
 | 年齢 | 4+（該当する項目なし） |
-| 価格 | **未定** |
-| 配る国 | **未定**（既存の有料アプリと同じく EU の27か国を外すか） |
-| 著作権の表示 | **未定**（個人の情報はファイルに書かない決まりなので、持ち主に聞く） |
-| プライバシーポリシーの URL | **未定**（アプリの中では仮に `https://seventh-well.com/notecue/privacy/` を開く） |
-| サポートの URL | **未定** |
+| 価格 | 500円（日本。ほかの国は Apple が自動で換算） |
+| 配る国 | EU の27か国を外した全部 |
+| 著作権の表示 | 2026 SEVENTHWELL |
+| プライバシーポリシーの URL | `https://seventh-well.com/notecue/privacy/`（英語は `/notecue/en/privacy/`） |
+| サポートの URL | `https://seventh-well.com/notecue/support/`（英語は `/notecue/en/support/`） |
 | プライバシーの申告 | データを集めない（No, we do not collect data from this app） |
 
 ## 日本語
@@ -53,7 +53,7 @@ NoteCue は、パワポの「発表者ノート」を iPhone・iPad で大きく
 
 サンプルの資料が入っているので、すぐに試せます。
 
-**キーワード（100字以内）**：カンペ,プロンプター,発表者ノート,パワポ,プレゼン,スピーチ,原稿,pptx,PowerPoint,講演,発表
+**キーワード（100バイト以内・1語は3文字以上）**：カンペ,プロンプター,発表者ノート,パワポ,プレゼン,スピーチ,pptx,PowerPoint
 
 ## English
 

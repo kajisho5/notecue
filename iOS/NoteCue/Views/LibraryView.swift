@@ -152,7 +152,9 @@ struct LibraryView: View {
                         .listRowSeparator(.hidden, edges: .top)
                         .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 8))
                         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                            Button(L.delete, role: .destructive) { deckToDelete = deck }
+                            // 確かめてから消すので、行がすぐ消える動きは付けない。
+                            Button(L.delete) { deckToDelete = deck }
+                                .tint(Color.destructive)
                         }
                 }
             }

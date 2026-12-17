@@ -30,11 +30,20 @@
 - App Store Connect のアプリ記録は、持ち主が作ったと連絡あり（名前 NoteCue、SKU `notecue`）。Claude 側ではまだ確かめていない。最初の TestFlight 送信で分かる
 - TestFlight に送るには `iOS/testflight-request.txt` を足して push する（まだ送っていない。Mac でのビルドが通ってから）
 
-## 持ち主に決めてもらうこと
+## 持ち主が決めたこと（2026-12-17）
 
-- アイコンは B案で進める（「おまかせ」と言われたため。変えたければ `design/icon/` の A・C に差し替え）
-- 価格、配る国（EU の27か国を外すか）、著作権の表示、サポートとプライバシーポリシーの URL（`docs/appstore/listing-draft.md` の「未定」）
-- 設計書2章「Claude が補った点」と、16章の末尾「監査で足した動き」（違っていれば直す）
+- アイコン：B案（「おまかせ」と言われたため。変えたければ `design/icon/` の A・C に差し替え）
+- 価格：500円（買い切り）。配る国：EU の27か国を外す
+- 著作権の表示：「2026 SEVENTHWELL」（個人の名前は出さない）
+- サポートとプライバシーポリシーのページ：`https://seventh-well.com/notecue/`（英語は `/notecue/en/`）。問い合わせ先は info@seventh-well.com
+- 設計書2章「Claude が補った点」と、16章の末尾「監査で足した動き」は、違っていれば直す
+
+## App Store の準備の道具
+
+- 入れる中身：`docs/appstore/listing.json`（文面のもとは `listing-draft.md`）。検査は `python3 scripts/asc_appstore.py --check`
+- 入れる仕組み：`.github/workflows/appstore-prepare.yml`。`iOS/appstore-request.txt` を書き換えて push すると動く。審査には出さない
+- ページ：`python3 site/build.py` で `site/public/notecue/` を作る。公開は `.github/workflows/deploy-site.yml`（tower の鍵が要る。作業ブランチからは `site/deploy-request.txt` を書き換えて push）
+- 画面写真：CI の画面写真を材料に `python3 design/appstore/shots.py <フォルダ>` で作る（黒い背景・短い見出し）
 
 ## 守ること
 
@@ -46,13 +55,14 @@
 - 報告は短い日本語で。「版」は使わず「バージョン」と書く
 - 持ち主に操作を頼むときは、画面の URL と押す場所をセットで書く
 - git コミットの作者メールは `info@seventh-well.com`
-- Cloudflare を使うとき（プライバシーポリシーのページなど）は `kajisho5/tower` を見る。seventh-well.com への置き方は未確認なので、持ち主に確かめる
+- Cloudflare を使うとき（プライバシーポリシーのページなど）は `kajisho5/tower` を見る。ページを公開するには、tower の `projects/notecue.toml`（repo・`permissions = ["workers", "workers_routes"]`・`zones = ["seventh-well.com"]`）が要る
 - TestFlight の仕組みを呼ぶときは `runner: xcode-27`・`xcode: "27"` を指定する（runway の既定は `macos-15`・Xcode 26 で、iPhone Duo に必要な iOS 27.1 SDK がない）
 
 ## 持ち主に Apple 側で頼むこと
 
 - Bundle ID の登録とアプリ記録の作成は済み
-- App Store の準備に入るとき、Apple ID（数字）を教えてもらう。場所：https://appstoreconnect.apple.com/apps → NoteCue →「アプリ情報」→「Apple ID」
+- Apple ID（数字）は、登録の仕組みが Bundle ID から自動で見つける（聞かなくてよい）
+- 審査の前に持ち主が手でやること：App Privacy の申告（データを集めない）、有料アプリの契約・税・銀行、DSA の申告（This is not a trader account）、最後に「審査用に追加」→「審査へ提出」
 
 ## 見本の作り直し方
 

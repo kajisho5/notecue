@@ -23,7 +23,7 @@ final class LibraryStore {
     /// ノートが1つもない資料を取り込んだ直後の知らせ。
     var noNotesDeckID: UUID?
     /// いま開いているカンペ表示（メニューバーと外付けキーボードの操作先）。
-    @ObservationIgnored weak var activePrompter: PrompterModel?
+    weak var activePrompter: PrompterModel?
     /// ファイルを選ぶ画面を出す。
     var isPickerPresented = false
 
@@ -78,6 +78,12 @@ final class LibraryStore {
             report(.notPptx)
             return
         }
+        // 共有メニューから届いた分は、iOS がアプリの中の Inbox に写しを置く。使い終わったので消す。
+        let source = url.resolvingSymlinksInPath()
+        if source.isFileURL, source.deletingLastPathComponent().lastPathComponent == "Inbox",
+           source.path.hasPrefix(URL.documentsDirectory.resolvingSymlinksInPath().path) {
+            try? FileManager.default.removeItem(at: url)
+        }
         queue.append((copy, name))
         startNextIfIdle()
     }
@@ -100,9 +106,15 @@ final class LibraryStore {
             await self?.progress(done: done, total: total)
         }
         task = Task { [weak self] in
-            let result = await Task.detached(priority: .userInitiated) {
+            // 画面と切り離して動かす。「やめる」が中まで届くように、取り消しを手で伝える。
+            let worker = Task.detached(priority: .userInitiated) {
                 await LibraryStore.importDeck(url: url, name: name, id: id, storage: storage, progress: report)
-            }.value
+            }
+            let result = await withTaskCancellationHandler {
+                await worker.value
+            } onCancel: {
+                worker.cancel()
+            }
             try? FileManager.default.removeItem(at: url)
             self?.finish(result)
         }

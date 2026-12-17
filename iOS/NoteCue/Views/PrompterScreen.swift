@@ -34,6 +34,7 @@ struct PrompterScreen: View {
         }
         .onDisappear {
             UIApplication.shared.isIdleTimerDisabled = false
+            if let model, store.activePrompter === model { store.activePrompter = nil }
         }
         .onChange(of: skipHidden) { _, newValue in
             model?.skipHidden = newValue
@@ -219,7 +220,7 @@ struct PrompterPage: View {
         HStack(alignment: .top, spacing: 20) {
             VStack(alignment: .leading, spacing: 10) {
                 ProgressBar(index: model.index, count: model.count)
-                SlideBadge(wide: false, showsListButton: !verticalBar)
+                SlideBadge(wide: false, showsListButton: !verticalBar, stacked: true)
                 Spacer(minLength: 0)
                 if showsExtras { NextPeek() }
                 TurnButton(forward: false, height: 52)
@@ -259,43 +260,72 @@ struct SlideBadge: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let wide: Bool
     let showsListButton: Bool
+    /// 横向きの細い列では、絵の下に番号と題を積む（横に並べると題が入らない）。
+    var stacked = false
 
     var body: some View {
+        if stacked {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .center, spacing: 12) {
+                    thumbnail
+                    Spacer(minLength: 8)
+                    listButton
+                }
+                labels
+            }
+        } else {
+            HStack(alignment: .center, spacing: 12) {
+                thumbnail
+                labels
+                Spacer(minLength: 8)
+                listButton
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var thumbnail: some View {
+        if !typeSize.isAccessibilitySize {
+            let slide = model.current
+            SlideThumbnail(url: model.thumbnailURL(for: slide), number: slide.id + 1,
+                           aspect: model.deck.slideAspect, height: wide ? 81 : 54)
+        }
+    }
+
+    private var labels: some View {
         let slide = model.current
-        HStack(alignment: .center, spacing: 12) {
-            if !typeSize.isAccessibilitySize {
-                SlideThumbnail(url: model.thumbnailURL(for: slide), number: slide.id + 1,
-                               aspect: model.deck.slideAspect, height: wide ? 81 : 54)
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: "\(slide.id + 1) / \(model.count)")
+                .font(.title3.weight(.bold))
+                .monospacedDigit()
+                .lineLimit(1)
+            if let title = slide.title {
+                Text(title)
+                    .font(.headline)
+                    .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
             }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: "\(slide.id + 1) / \(model.count)")
-                    .font(.title3.weight(.bold))
-                    .monospacedDigit()
-                if let title = slide.title {
-                    Text(title)
-                        .font(.headline)
-                        .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
-                }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L.slidePosition(number: slide.id + 1, count: model.count, title: slide.title))
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    @ViewBuilder
+    private var listButton: some View {
+        if showsListButton {
+            Button {
+                model.isSlideListPresented = true
+            } label: {
+                Label(L.list, systemImage: "list.bullet")
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                    .fixedSize()
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 44)
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(L.slidePosition(number: slide.id + 1, count: model.count, title: slide.title))
-            .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 8)
-            if showsListButton {
-                Button {
-                    model.isSlideListPresented = true
-                } label: {
-                    Label(L.list, systemImage: "list.bullet")
-                        .font(.subheadline.weight(.semibold))
-                        .lineLimit(1)
-                        .fixedSize()
-                        .padding(.horizontal, 14)
-                        .frame(minHeight: 44)
-                }
-                .buttonStyle(FaceCapsuleStyle())
-                // 補助のボタンなので、文字の拡大はここまでにして本文の場所を守る。
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            }
+            .buttonStyle(FaceCapsuleStyle())
+            // 補助のボタンなので、文字の拡大はここまでにして本文の場所を守る。
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
     }
 }

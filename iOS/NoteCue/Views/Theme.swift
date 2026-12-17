@@ -42,6 +42,19 @@ struct FaceCapsuleStyle: ButtonStyle {
     }
 }
 
+/// 小さな絵を何度も読み直さないための置き場。足りなくなれば iOS が自動で捨てる。
+@MainActor
+enum ThumbnailCache {
+    private static let cache = NSCache<NSURL, UIImage>()
+
+    static func image(at url: URL) -> UIImage? {
+        if let hit = cache.object(forKey: url as NSURL) { return hit }
+        guard let image = UIImage(contentsOfFile: url.path) else { return nil }
+        cache.setObject(image, forKey: url as NSURL)
+        return image
+    }
+}
+
 /// スライドの小さな絵。飾りなので読み上げない。絵がなければ番号を出す。
 struct SlideThumbnail: View {
     let url: URL?
@@ -53,7 +66,7 @@ struct SlideThumbnail: View {
         ZStack {
             RoundedRectangle(cornerRadius: 6, style: .continuous)
                 .fill(Color.buttonFace)
-            if let url, let image = UIImage(contentsOfFile: url.path) {
+            if let url, let image = ThumbnailCache.image(at: url) {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFit()

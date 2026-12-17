@@ -1,0 +1,13 @@
+# NoteCue の紹介・サポート・プライバシーポリシーのページ（ファイルを置くだけ。サーバー側の処理は持たない）
+# 公開先: https://seventh-well.com/notecue/  トークンと権限は kajisho5/tower の projects/notecue.toml
+name = "notecue-site"
+compatibility_date = "2026-12-01"
+workers_dev = false
+routes = [
+  { pattern = "seventh-well.com/notecue", zone_name = "seventh-well.com" },
+  { pattern = "seventh-well.com/notecue/*", zone_name = "seventh-well.com" },
+]
+
+[assets]
+directory = "./public"
+html_handling = "auto-trailing-slash"

@@ -76,7 +76,6 @@ struct SlideListView: View {
         }
         .buttonStyle(.plain)
         .hoverEffect(.highlight)
-        .accessibilityElement(children: .ignore)
         .accessibilityLabel(L.slideRowSpoken(number: slide.id + 1, title: slide.title, status: status))
         .accessibilityAddTraits(isCurrent ? [.isButton, .isSelected] : .isButton)
     }
