@@ -4,7 +4,6 @@ import NoteCueCore
 /// S-03 文字と時間。変えた瞬間に反映するので「完了」はなく、閉じる（×）だけ。
 struct DisplaySheet: View {
     @Environment(PrompterModel.self) private var model
-    @Environment(\.horizontalSizeClass) private var widthClass
     @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(DisplayKeys.textScaleIndex) private var textScaleIndex = DisplayOptions.defaultTextScaleIndex
     @AppStorage(DisplayKeys.lineSpacingIndex) private var lineSpacingIndex = DisplayOptions.defaultLineSpacingIndex
@@ -95,7 +94,6 @@ struct DisplaySheet: View {
         // 後ろの本文が透けて読みにくくならないよう、地を塗る。
         .presentationBackground(Color(.systemGroupedBackground))
         .presentationBackgroundInteraction(.enabled(upThrough: .medium))
-        .frame(minWidth: widthClass == .regular ? 400 : nil, minHeight: widthClass == .regular ? 460 : nil)
     }
 
     /// ふつうは「名前 ─ 操作」を横に並べる。文字が大きいときは縦に積む。

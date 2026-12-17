@@ -53,6 +53,8 @@ struct PrompterScreen: View {
                         .toolbar {
                             ToolbarItem(placement: .cancellationAction) { CloseButton { model.close() } }
                         }
+                        // 一覧は常に出しておくので、畳むボタンは出さない。
+                        .toolbar(removing: .sidebarToggle)
                         .navigationSplitViewColumnWidth(min: 260, ideal: 320, max: 380)
                 } detail: {
                     NavigationStack {
@@ -152,10 +154,6 @@ struct PrompterPage: View {
                     BarLabel(title: L.textAndTime, systemImage: "textformat.size", vertical: verticalBar)
                 }
                 .plainButton(verticalBar)
-                .popover(isPresented: $model.isDisplaySheetPresented) {
-                    DisplaySheet()
-                        .environment(model)
-                }
             }
             .sharedBackgroundVisibility(verticalBar ? .hidden : .automatic)
             .verticalPreferred()
@@ -164,6 +162,11 @@ struct PrompterPage: View {
             }
             .sharedBackgroundVisibility(.hidden)
             .verticalPreferred()
+        }
+        // バーのボタンに付けると、広い画面でボタンが「…」に畳まれて開かないことがあったので、画面の側に付ける。
+        .sheet(isPresented: $model.isDisplaySheetPresented) {
+            DisplaySheet()
+                .environment(model)
         }
         .background {
             // 外付けのキーボード・クリッカーのスペースキーでも「次へ」。
