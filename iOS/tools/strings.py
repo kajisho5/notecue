@@ -94,6 +94,7 @@ STRINGS = {
     "prompter.lastSlide": ("This is the last slide", "これが最後のスライドです"),
     "prompter.noNotes": ("This slide has no notes.\nOnly the title is shown.",
                          "このスライドにノートはありません\n題名だけを表示しています。"),
+    "prompter.noNotesNoTitle": ("This slide has no notes.", "このスライドにノートはありません"),
     "prompter.moreBelow": ("More below", "続きは下へ"),
     "slideList.title": ("Slide List", "スライド一覧"),
     "slide.now": ("Showing now", "いま表示中"),

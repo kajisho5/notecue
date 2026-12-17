@@ -73,7 +73,8 @@ struct NoteArea: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityHidden(true)
             }
-            Text(L.noNotesOnSlide)
+            // 題名もないスライドでは「題名だけを表示」と言わない。
+            Text(slide.title == nil ? L.noNotesNoTitle : L.noNotesOnSlide)
                 .font(.subheadline)
                 .foregroundStyle(Color.subText)
         }

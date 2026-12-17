@@ -1107,6 +1107,23 @@
         }
       }
     },
+    "prompter.noNotesNoTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This slide has no notes."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このスライドにノートはありません"
+          }
+        }
+      }
+    },
     "prompter.previous": {
       "extractionState": "manual",
       "localizations": {
