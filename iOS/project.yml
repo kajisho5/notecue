@@ -1,0 +1,88 @@
+# XcodeGen の設定。`xcodegen generate` で NoteCue.xcodeproj を作る（.xcodeproj はコミットしない）。
+name: NoteCue
+options:
+  bundleIdPrefix: io.github.kajisho5
+  deploymentTarget:
+    iOS: "26.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+packages:
+  NoteCueCore:
+    path: Core
+targets:
+  NoteCue:
+    type: application
+    platform: iOS
+    sources:
+      - path: NoteCue
+    dependencies:
+      - package: NoteCueCore
+    info:
+      path: NoteCue/Info.plist
+      properties:
+        CFBundleDisplayName: NoteCue
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleLocalizations: [en, ja]
+        ITSAppUsesNonExemptEncryption: false
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        # ほかのアプリの共有メニューに「NoteCue で開く」を出す。受け取ったファイルは写しを取り込む。
+        LSSupportsOpeningDocumentsInPlace: false
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: PowerPoint Presentation
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - org.openxmlformats.presentationml.presentation
+              - com.microsoft.powerpoint.ppt
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.kajisho5.notecue
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        GENERATE_INFOPLIST_FILE: NO
+        SWIFT_EMIT_LOC_STRINGS: NO
+  NoteCueUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: NoteCueUITests
+    dependencies:
+      - target: NoteCue
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.kajisho5.notecue.uitests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  NoteCue:
+    build:
+      targets:
+        NoteCue: all
+        NoteCueUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - NoteCueUITests
+    archive:
+      config: Release

@@ -1,0 +1,90 @@
+# 取り込みのテスト（Linux）と、アプリのビルド・画面写真（Mac のシミュレータ）。
+name: ci
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["iOS/**", ".github/workflows/ci.yml"]
+  pull_request:
+    paths: ["iOS/**", ".github/workflows/ci.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: 取り込みのテスト
+    runs-on: ubuntu-24.04
+    container: swift:6.4-noble
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: 文面の鍵がそろっているか
+        run: apt-get update -qq && apt-get install -y -qq python3 >/dev/null && python3 iOS/tools/strings.py && git diff --exit-code -- iOS/NoteCue/Resources/Localizable.xcstrings
+      - name: swift test
+        run: swift test --package-path iOS/Core
+
+  app:
+    name: ビルドと画面写真
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - name: Xcode を選ぶ
+        run: |
+          set -euo pipefail
+          ls /Applications | grep -i xcode
+          XCODE=$(ls -d /Applications/Xcode_27*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+          swift --version
+      - name: プロジェクトを作る
+        run: |
+          set -euo pipefail
+          which xcodegen || brew install xcodegen
+          cd iOS && xcodegen generate
+      - name: ビルド
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project iOS/NoteCue.xcodeproj -scheme NoteCue \
+            -destination "generic/platform=iOS Simulator" -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/build.log" | grep -E "error|warning: |BUILD|Compiling" | grep -v "^$" | tail -150
+      - name: iPhone（ライト）
+        run: iOS/tools/ci_screens.sh 'iPhone 1[67] Pro' iphone-light light ja
+      - name: iPhone（ダーク）
+        if: always()
+        run: iOS/tools/ci_screens.sh 'iPhone 1[67] Pro' iphone-dark dark ja
+      - name: iPhone（最大の文字サイズ）
+        if: always()
+        run: iOS/tools/ci_screens.sh 'iPhone 1[67] Pro' iphone-ax5 light ja accessibility-extra-extra-extra-large
+      - name: iPhone（英語）
+        if: always()
+        run: iOS/tools/ci_screens.sh 'iPhone 1[67] Pro' iphone-en light en
+      - name: iPhone Duo（ライト）
+        if: always()
+        run: iOS/tools/ci_screens.sh 'iPhone Duo' duo-light light ja
+      - name: iPhone Duo（ダーク）
+        if: always()
+        run: iOS/tools/ci_screens.sh 'iPhone Duo' duo-dark dark ja
+      - name: iPad（ライト）
+        if: always()
+        run: iOS/tools/ci_screens.sh 'iPad Pro 13-inch.*' ipad-light light ja
+      - name: iPad（ダーク）
+        if: always()
+        run: iOS/tools/ci_screens.sh 'iPad Pro 13-inch.*' ipad-dark dark ja
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: screens
+          path: screens
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: build-log
+          path: ${{ runner.temp }}/build.log

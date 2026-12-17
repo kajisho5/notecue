@@ -1,0 +1,7 @@
+.DS_Store
+iOS/Core/.build/
+iOS/*.xcodeproj/
+iOS/NoteCue/Info.plist
+iOS/build/
+__pycache__/
+*.pyc
