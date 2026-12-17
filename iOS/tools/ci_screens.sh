@@ -1,8 +1,8 @@
 #!/bin/bash
 # CI 用：シミュレータを1台選び、画面写真のテストを回して PNG を取り出す。
-# 使い方: ci_screens.sh <端末名の正規表現> <出力フォルダ名> <light|dark> <ja|en> [文字サイズ]
+# 使い方: ci_screens.sh <端末名の正規表現> <出力フォルダ名> <light|dark> <ja|en> [文字サイズ] [テストのクラス名]
 set -uo pipefail
-PATTERN="$1"; OUT="$2"; APPEARANCE="$3"; LANG_CODE="$4"; SIZE="${5:-large}"
+PATTERN="$1"; OUT="$2"; APPEARANCE="$3"; LANG_CODE="$4"; SIZE="${5:-large}"; ONLY="${6:-ScreenshotTests}"
 
 UDID=$(xcrun simctl list devices available -j | python3 -c '
 import json, re, sys
@@ -37,6 +37,7 @@ rm -rf "$RESULT"
 TEST_RUNNER_DEMO_LANG="$LANG_CODE" xcodebuild test-without-building \
   -project iOS/NoteCue.xcodeproj -scheme NoteCue \
   -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" \
+  -only-testing:"NoteCueUITests/$ONLY" \
   -resultBundlePath "$RESULT" -parallel-testing-enabled NO 2>&1 | tail -40
 STATUS=${PIPESTATUS[0]}
 
@@ -53,8 +54,8 @@ if manifest.exists():
             name = a.get("suggestedHumanReadableName") or a.get("exportedFileName")
             stem = name.split("_0_")[0].rsplit(".", 1)[0]
             src = raw / a["exportedFileName"]
-            if src.exists() and src.suffix.lower() == ".png":
-                shutil.copy(src, out / f"{stem}.png")
+            if src.exists() and src.suffix.lower() in (".png", ".txt"):
+                shutil.copy(src, out / f"{stem}{src.suffix.lower()}")
 print(sorted(p.name for p in out.glob("*.png")))
 PY
 xcrun simctl shutdown "$UDID" 2>/dev/null || true

@@ -17,6 +17,7 @@ struct NoteCueApp: App {
 }
 
 /// メニューバー（iPad）と外付けキーボードの操作。メニューにしかない機能は作らない。
+@MainActor
 struct AppCommands: Commands {
     let store: LibraryStore
     @AppStorage(DisplayKeys.textScaleIndex) private var textScaleIndex = DisplayOptions.defaultTextScaleIndex

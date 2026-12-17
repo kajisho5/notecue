@@ -23,7 +23,7 @@ final class LibraryStore {
     /// ノートが1つもない資料を取り込んだ直後の知らせ。
     var noNotesDeckID: UUID?
     /// いま開いているカンペ表示（メニューバーと外付けキーボードの操作先）。
-    weak var activePrompter: PrompterModel?
+    @ObservationIgnored weak var activePrompter: PrompterModel?
     /// ファイルを選ぶ画面を出す。
     var isPickerPresented = false
 
@@ -96,11 +96,12 @@ final class LibraryStore {
         importing = Importing(name: name, done: 0, total: 0)
         let storage = storage
         let id = UUID()
+        let report: @Sendable (Int, Int) async -> Void = { [weak self] done, total in
+            await self?.progress(done: done, total: total)
+        }
         task = Task { [weak self] in
             let result = await Task.detached(priority: .userInitiated) {
-                await LibraryStore.importDeck(url: url, name: name, id: id, storage: storage) { done, total in
-                    await self?.progress(done: done, total: total)
-                }
+                await LibraryStore.importDeck(url: url, name: name, id: id, storage: storage, progress: report)
             }.value
             try? FileManager.default.removeItem(at: url)
             self?.finish(result)
@@ -130,7 +131,7 @@ final class LibraryStore {
     }
 
     /// 画面と切り離した取り込みの本体。途中でやめたら、取り出した分を捨てる。
-    private nonisolated static func importDeck(
+    nonisolated static func importDeck(
         url: URL, name: String, id: UUID, storage: DeckStorage,
         progress: @Sendable (Int, Int) async -> Void
     ) async -> Result<Deck, ImportError> {

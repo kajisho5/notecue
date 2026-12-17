@@ -3,6 +3,7 @@ import UIKit
 import NoteCueCore
 
 /// 画面の文字はすべてここを通す。中身は `Localizable.xcstrings`（`iOS/tools/strings.py` から作る）。
+@MainActor
 enum L {
     private static func tr(_ key: String) -> String {
         Bundle.main.localizedString(forKey: key, value: nil, table: nil)

@@ -48,7 +48,7 @@ struct LibraryView: View {
             }
             .dropDestination(for: URL.self) { urls, _ in
                 let files = urls.filter(\.isFileURL)
-                files.forEach(store.enqueue)
+                for file in files { store.enqueue(file) }
                 return !files.isEmpty
             }
             .alert(L.cannotOpenTitle, isPresented: errorBinding, presenting: store.importError) { _ in
@@ -226,11 +226,15 @@ struct ImportingRow: View {
                     .tint(.primary)
             }
             Spacer(minLength: 0)
-            Button(L.stopImport) { store.cancelImport() }
-                .font(.subheadline.weight(.semibold))
-                .padding(.horizontal, 18)
-                .frame(minHeight: 44)
-                .buttonStyle(FaceCapsuleStyle())
+            Button {
+                store.cancelImport()
+            } label: {
+                Text(L.stopImport)
+                    .font(.subheadline.weight(.semibold))
+                    .padding(.horizontal, 18)
+                    .frame(minHeight: 44)
+            }
+            .buttonStyle(FaceCapsuleStyle())
         }
         .frame(minHeight: 68)
         .padding(.vertical, 8)

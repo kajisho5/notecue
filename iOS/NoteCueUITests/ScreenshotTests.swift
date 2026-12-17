@@ -2,11 +2,8 @@ import XCTest
 
 /// 全画面を架空の資料で開いて画面写真を撮る（見本との見比べと、App Store 用）。
 /// 撮った画像は結果のファイル（.xcresult）に入り、CI が取り出す。
+@MainActor
 final class ScreenshotTests: XCTestCase {
-    override func setUp() {
-        continueAfterFailure = true
-    }
-
     private func launch(_ arguments: [String]) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-demo"] + arguments

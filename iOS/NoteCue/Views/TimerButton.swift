@@ -58,9 +58,9 @@ struct TimerButton: View {
 
     static func colors(_ phase: TalkTimer.Phase) -> (face: Color, text: Color) {
         switch phase {
-        case .warning: (.warn, .black)
-        case .over: (.over, .overText)
-        default: (.buttonFace, .primary)
+        case .warning: (Color.warn, Color.black)
+        case .over: (Color.over, Color.overText)
+        default: (Color.buttonFace, Color.primary)
         }
     }
 

@@ -77,6 +77,10 @@ jobs:
       - name: iPad（ダーク）
         if: always()
         run: iOS/tools/ci_screens.sh 'iPad Pro 13-inch.*' ipad-dark dark ja
+      - name: 小さな絵の試作（WKWebView で pptx を描けるか）
+        if: always()
+        continue-on-error: true
+        run: iOS/tools/ci_screens.sh 'iPhone 1[67] Pro' probe light ja large ThumbnailProbeTests
       - uses: actions/upload-artifact@v6
         if: always()
         with:
