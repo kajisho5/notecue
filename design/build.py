@@ -216,7 +216,7 @@ def timer_pill(cx, cy, t, state, h=44, size=17, right=None):
     return pill(x, cy - h / 2, w, h, t, label, kind, size=size, weight=700, fill=fill, fg=fg), w
 
 
-def timer_block(cx, y, t, state, bw=58):
+def timer_block(cx, y, t, state, bw=56):
     """縦の列に置くタイマー（2行）。"""
     lab, val = {"ready": ("開始", "20:00"), "warn": ("あと少し", "1:52"),
                 "over": ("超過", "＋0:35")}.get(state, ("残り", "7:20"))
@@ -391,10 +391,11 @@ def iphone_ax5(theme):
     return svg(W, H, t["bg"], g + home(W, H, t))
 
 
-def lib_top(w, t, x0=16, right=None, y=62):
+def lib_top(w, t, x0=16, right=None, y=62, busy=False):
+    """busy: 取り込み中。「パワポを選ぶ」は押せない見た目（灰色の面と文字）にする。"""
     right = w - 16 if right is None else right
     g = pill(x0, y, 92, 44, t, "設定", "gear", size=15)
-    g += pill(right - 164, y, 164, 44, t, "パワポを選ぶ", "plus", primary=True, size=15)
+    g += pill(right - 164, y, 164, 44, t, "パワポを選ぶ", "plus", primary=not busy, size=15, disabled=busy)
     return g
 
 
@@ -412,7 +413,7 @@ def deck_row(x, y, w, t, d, bg=None, tk=1.0):
 
 def iphone_library(theme, state=None):
     t = THEMES[theme]
-    g = status_iphone(W, t) + lib_top(W, t) + T(20, 152, "資料", 34, t["fg"], 700)
+    g = status_iphone(W, t) + lib_top(W, t, busy=(state == "loading")) + T(20, 152, "資料", 34, t["fg"], 700)
     y = 176
     if state == "loading":
         g += (f'<rect x="20" y="{y+19.5}" width="80" height="45" rx="5" fill="{t["thumb"]}" stroke="{t["sep"]}"/>'
@@ -617,7 +618,7 @@ def iphone_settings(theme):
 
 
 # ---- iPhone Duo 外側 -------------------------------------------------------------
-COL = 64  # 後端の縦の列（カメラ・時刻・操作）。幅は近似
+COL = 72  # 後端の縦の列（カメラ・時刻・操作）。幅は近似
 
 
 def col_btn(cx, cy, t, kind, label, primary=False):
@@ -652,9 +653,9 @@ def duo_outer_library(theme):
     g += T(20, 112, "資料", 34, t["fg"], 700)
     y = 136
     for i, d in enumerate(DECKS):
-        g += deck_row(20, y, cw - 28, t, d)
+        g += deck_row(20, y, cw - 20, t, d)
         if i < len(DECKS) - 1:
-            g += f'<rect x="114" y="{y+83.5}" width="{cw-122}" height="0.5" fill="{t["sep"]}"/>'
+            g += f'<rect x="114" y="{y+83.5}" width="{cw-114}" height="0.5" fill="{t["sep"]}"/>'
         y += 84
     return svg(w, h, t["bg"], g + home(cw, h, t))
 
