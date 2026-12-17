@@ -21,7 +21,7 @@
 1. CI の画面写真（artifact `screens-…`）で、iPhone Duo の縦の列と、上の「まだ確かめていないこと」を見る。ずれは直す
 2. design-check-skill で実物の画面写真を監査する
 3. App Store 用の画面写真を作る：`python3 design/appstore/shots.py <CI の画面写真のフォルダ>` → `docs/appstore/listing.json` の `screenshots.sets` に書く（言語ごとの組は `"locale"` を付ける）
-4. `iOS/appstore-request.txt` を書いて push → App Store Connect に文面・価格・配る国・画面写真・ビルドが入る（審査には出さない）
+4. `docs/appstore/prepare-request.txt` を書いて push → App Store Connect に文面・価格・配る国・画面写真・ビルドが入る（審査には出さない）
 5. 持ち主に、審査の前の手作業（下の「持ち主に Apple 側で頼むこと」）を頼む。審査に出すボタンは持ち主が押す
 
 ## runway につなぐ（済み・2026-12-17）
@@ -42,7 +42,7 @@
 ## App Store の準備の道具
 
 - 入れる中身：`docs/appstore/listing.json`（文面のもとは `listing-draft.md`）。検査は `python3 scripts/asc_appstore.py --check`
-- 入れる仕組み：`.github/workflows/appstore-prepare.yml`。`iOS/appstore-request.txt` を書き換えて push すると動く。審査には出さない
+- 入れる仕組み：`.github/workflows/appstore-prepare.yml`。`docs/appstore/prepare-request.txt` を書き換えて push すると動く。審査には出さない
 - ページ：`python3 site/build.py` で `site/public/notecue/` を作る。公開は `.github/workflows/deploy-site.yml`（tower の鍵が要る。作業ブランチからは `site/deploy-request.txt` を書き換えて push）
 - 画面写真：CI の画面写真を材料に `python3 design/appstore/shots.py <フォルダ>` で作る（黒い背景・短い見出し）
 

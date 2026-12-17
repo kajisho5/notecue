@@ -48,17 +48,19 @@ struct TimerButton: View {
             } else if display.phase == .warning || display.phase == .over {
                 Image(systemName: "exclamationmark.triangle")
             }
-            Text(L.timerText(display))
+            // 縦の列では、言葉と時間を別の行にする（1行だと時間が切れて見えなくなる）。
+            Text(stacked ? L.timerText(display).replacing(" ", with: "\n") : L.timerText(display))
                 .monospacedDigit()
-                .lineLimit(stacked ? 3 : 1)
+                .lineLimit(stacked ? 2 : 1)
                 .multilineTextAlignment(.center)
-                .minimumScaleFactor(stacked ? 0.8 : 1)
+                .minimumScaleFactor(stacked ? 0.6 : 1)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .font(stacked ? .subheadline.weight(.bold) : .headline.weight(.bold))
         .foregroundStyle(colors.text)
         .padding(.horizontal, stacked ? 6 : 16)
         .padding(.vertical, stacked ? 8 : 0)
-        .frame(width: stacked ? 68 : nil)
+        .frame(width: stacked ? 72 : nil)
         .frame(minHeight: 44)
         .background(colors.face, in: shape)
         .contentShape(shape)

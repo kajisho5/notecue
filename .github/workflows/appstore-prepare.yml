@@ -3,13 +3,13 @@
 # 画面写真を上げ、ビルドを付ける。何回動かしてもよい。手でやる残りは、毎回いちばん下に出る。
 # 審査に出すボタン（Add for Review → Submit for Review）は持ち主が押す。
 # 動かし方：main に入ったあとは Actions の「appstore-prepare」→ Run workflow。
-#           その前は、作業ブランチで iOS/appstore-request.txt を変えて push。
+#           その前は、作業ブランチで docs/appstore/prepare-request.txt を変えて push。
 name: appstore-prepare
 
 on:
   push:
     branches: [kajisho5/keen-galileo-1zemy5]
-    paths: [iOS/appstore-request.txt]
+    paths: [docs/appstore/prepare-request.txt]
   workflow_dispatch:
     inputs:
       version:

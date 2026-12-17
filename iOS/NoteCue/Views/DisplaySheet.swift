@@ -57,6 +57,8 @@ struct DisplaySheet: View {
                             Text(L.minutesText(model.targetMinutes))
                                 .fontWeight(.semibold)
                                 .monospacedDigit()
+                                .lineLimit(1)
+                                .fixedSize()
                             HStack(spacing: 0) {
                                 stepButton("minus", L.shorter, delta: -1)
                                     .disabled(model.targetMinutes <= 0)

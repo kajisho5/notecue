@@ -12,7 +12,7 @@
   },
   "version": {
     "versionString": "1.0.0",
-    "build": "1",
+    "build": "3",
     "releaseType": "MANUAL",
     "copyright": "2026 SEVENTHWELL"
   },
@@ -124,6 +124,63 @@
       "Store screenshots are not made yet. Add sets here (displayType, files) when they are.",
       "Display types: https://developer.apple.com/documentation/appstoreconnectapi/screenshotdisplaytype"
     ],
-    "sets": []
+    "sets": [
+      {
+        "displayType": "APP_IPHONE_61",
+        "label": "iPhone 6.3-inch (ja)",
+        "locale": "ja",
+        "required": true,
+        "files": [
+          "docs/appstore/screenshots/ja/iphone/01-notes.png",
+          "docs/appstore/screenshots/ja/iphone/02-pick.png",
+          "docs/appstore/screenshots/ja/iphone/03-time.png",
+          "docs/appstore/screenshots/ja/iphone/04-size.png",
+          "docs/appstore/screenshots/ja/iphone/05-list.png",
+          "docs/appstore/screenshots/ja/iphone/06-dark.png"
+        ]
+      },
+      {
+        "displayType": "APP_IPAD_PRO_3GEN_129",
+        "label": "iPad 13-inch (ja)",
+        "locale": "ja",
+        "required": true,
+        "files": [
+          "docs/appstore/screenshots/ja/ipad/01-notes.png",
+          "docs/appstore/screenshots/ja/ipad/02-pick.png",
+          "docs/appstore/screenshots/ja/ipad/03-time.png",
+          "docs/appstore/screenshots/ja/ipad/04-size.png",
+          "docs/appstore/screenshots/ja/ipad/05-list.png",
+          "docs/appstore/screenshots/ja/ipad/06-dark.png"
+        ]
+      },
+      {
+        "displayType": "APP_IPHONE_61",
+        "label": "iPhone 6.3-inch (en-US)",
+        "locale": "en-US",
+        "required": true,
+        "files": [
+          "docs/appstore/screenshots/en-US/iphone/01-notes.png",
+          "docs/appstore/screenshots/en-US/iphone/02-pick.png",
+          "docs/appstore/screenshots/en-US/iphone/03-time.png",
+          "docs/appstore/screenshots/en-US/iphone/04-size.png",
+          "docs/appstore/screenshots/en-US/iphone/05-list.png",
+          "docs/appstore/screenshots/en-US/iphone/06-dark.png"
+        ]
+      },
+      {
+        "displayType": "APP_IPAD_PRO_3GEN_129",
+        "label": "iPad 13-inch (en-US)",
+        "locale": "en-US",
+        "required": true,
+        "files": [
+          "docs/appstore/screenshots/en-US/ipad/01-notes.png",
+          "docs/appstore/screenshots/en-US/ipad/02-pick.png",
+          "docs/appstore/screenshots/en-US/ipad/03-time.png",
+          "docs/appstore/screenshots/en-US/ipad/04-size.png",
+          "docs/appstore/screenshots/en-US/ipad/05-list.png",
+          "docs/appstore/screenshots/en-US/ipad/06-dark.png"
+        ]
+      }
+    ]
   }
 }

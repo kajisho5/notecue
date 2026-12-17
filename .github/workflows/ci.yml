@@ -3,10 +3,9 @@ name: ci
 
 on:
   workflow_dispatch:
+  # プルリクエストではなく push で動かす（プルリクエストだと、アプリに関係ない push でも Mac の撮影がやり直しになる）。
   push:
-    branches: [main]
-    paths: ["iOS/**", ".github/workflows/ci.yml"]
-  pull_request:
+    branches: [main, kajisho5/keen-galileo-1zemy5]
     paths: ["iOS/**", ".github/workflows/ci.yml"]
 
 permissions:
