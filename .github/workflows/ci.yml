@@ -25,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: 文面の鍵がそろっているか
-        run: apt-get update -qq && apt-get install -y -qq python3 >/dev/null && python3 iOS/tools/strings.py && git diff --exit-code -- iOS/NoteCue/Resources/Localizable.xcstrings
+        run: apt-get update -qq && apt-get install -y -qq python3 >/dev/null && git config --global --add safe.directory "$GITHUB_WORKSPACE" && python3 iOS/tools/strings.py && git diff --exit-code -- iOS/NoteCue/Resources/Localizable.xcstrings
       - name: swift test
         run: swift test --package-path iOS/Core
 
