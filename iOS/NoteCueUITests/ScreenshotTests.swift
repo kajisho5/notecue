@@ -43,6 +43,20 @@ final class ScreenshotTests: XCTestCase {
         }
     }
 
+    /// 横向き（iPhone は高さが低い2列、iPhone Duo は開いた横向き）。
+    func testLandscape() {
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+        for (name, arguments) in [
+            ("S-01-landscape", ["-demoScreen", "library"]),
+            ("S-02-landscape", ["-demoScreen", "prompter", "-demoTimer", "running"]),
+        ] {
+            let app = launch(arguments)
+            shoot(name)
+            app.terminate()
+        }
+    }
+
     func testSettingsAndDialogs() {
         let app = launch(["-demoScreen", "library"])
         let more = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ OR label CONTAINS %@", "その他の操作", "More actions")).firstMatch

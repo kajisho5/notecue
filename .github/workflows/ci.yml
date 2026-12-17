@@ -60,16 +60,16 @@ jobs:
             -destination "generic/platform=iOS Simulator" -derivedDataPath "$RUNNER_TEMP/dd" \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/build.log" | grep -E "error|warning: |BUILD|Compiling" | grep -v "^$" | tail -150
       - name: iPhone（ライト）
-        run: iOS/tools/ci_screens.sh 'iPhone 1[67] Pro' iphone-light light ja
+        run: iOS/tools/ci_screens.sh 'iPhone 1[678] Pro' iphone-light light ja
       - name: iPhone（ダーク）
         if: always()
-        run: iOS/tools/ci_screens.sh 'iPhone 1[67] Pro' iphone-dark dark ja
+        run: iOS/tools/ci_screens.sh 'iPhone 1[678] Pro' iphone-dark dark ja
       - name: iPhone（最大の文字サイズ）
         if: always()
-        run: iOS/tools/ci_screens.sh 'iPhone 1[67] Pro' iphone-ax5 light ja accessibility-extra-extra-extra-large
+        run: iOS/tools/ci_screens.sh 'iPhone 1[678] Pro' iphone-ax5 light ja accessibility-extra-extra-extra-large
       - name: iPhone（英語）
         if: always()
-        run: iOS/tools/ci_screens.sh 'iPhone 1[67] Pro' iphone-en light en
+        run: iOS/tools/ci_screens.sh 'iPhone 1[678] Pro' iphone-en light en
       - name: iPhone Duo（ライト）
         if: always()
         run: iOS/tools/ci_screens.sh 'iPhone Duo' duo-light light ja
@@ -85,7 +85,7 @@ jobs:
       - name: 小さな絵の試作（WKWebView で pptx を描けるか）
         if: always()
         continue-on-error: true
-        run: iOS/tools/ci_screens.sh 'iPhone 1[67] Pro' probe light ja large ThumbnailProbeTests
+        run: iOS/tools/ci_screens.sh 'iPhone 1[678] Pro' probe light ja large ThumbnailProbeTests
       - uses: actions/upload-artifact@v6
         if: always()
         with:

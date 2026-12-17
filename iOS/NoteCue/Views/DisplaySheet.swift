@@ -35,31 +35,37 @@ struct DisplaySheet: View {
                         }
                         .accessibilityElement(children: .contain)
                     }
-                    Picker(L.lineSpacing, selection: $lineSpacingIndex) {
-                        Text(L.spacingNarrow).tag(0)
-                        Text(L.spacingNormal).tag(1)
-                        Text(L.spacingWide).tag(2)
+                    rowLayout {
+                        Text(L.lineSpacing)
+                        Picker(L.lineSpacing, selection: $lineSpacingIndex) {
+                            Text(L.spacingNarrow).tag(0)
+                            Text(L.spacingNormal).tag(1)
+                            Text(L.spacingWide).tag(2)
+                        }
+                        .pickerStyle(.segmented)
+                        .labelsHidden()
+                        .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 220)
+                        .accessibilityLabel(L.lineSpacing)
                     }
-                    .pickerStyle(.segmented)
-                    .accessibilityLabel(L.lineSpacing)
                 } footer: {
                     Text(L.dynamicTypeNote)
                 }
                 Section {
-                    HStack {
+                    rowLayout {
                         Text(L.talkTime)
-                        Spacer()
-                        Text(L.minutesText(model.targetMinutes))
-                            .fontWeight(.semibold)
-                            .monospacedDigit()
-                        HStack(spacing: 0) {
-                            stepButton("minus", L.shorter, delta: -1)
-                                .disabled(model.targetMinutes <= 0)
-                            Divider().frame(height: 20)
-                            stepButton("plus", L.longer, delta: 1)
-                                .disabled(model.targetMinutes >= DisplayOptions.maxTargetMinutes)
+                        HStack {
+                            Text(L.minutesText(model.targetMinutes))
+                                .fontWeight(.semibold)
+                                .monospacedDigit()
+                            HStack(spacing: 0) {
+                                stepButton("minus", L.shorter, delta: -1)
+                                    .disabled(model.targetMinutes <= 0)
+                                Divider().frame(height: 20)
+                                stepButton("plus", L.longer, delta: 1)
+                                    .disabled(model.targetMinutes >= DisplayOptions.maxTargetMinutes)
+                            }
+                            .background(Color.buttonFace, in: Capsule())
                         }
-                        .background(Color.buttonFace, in: Capsule())
                     }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(L.talkTime)
@@ -86,8 +92,30 @@ struct DisplaySheet: View {
         // 文字が大きい設定で中身が中間の高さに収まらないときは、全体の高さで開く。
         .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.medium, .large])
         .presentationDragIndicator(.visible)
+        // 後ろの本文が透けて読みにくくならないよう、地を塗る。
+        .presentationBackground(Color(.systemGroupedBackground))
         .presentationBackgroundInteraction(.enabled(upThrough: .medium))
         .frame(minWidth: widthClass == .regular ? 400 : nil, minHeight: widthClass == .regular ? 460 : nil)
+    }
+
+    /// ふつうは「名前 ─ 操作」を横に並べる。文字が大きいときは縦に積む。
+    private func rowLayout<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 10) { content() }
+            } else {
+                HStack(spacing: 12) {
+                    let parts = content()
+                    Group(subviews: parts) { subviews in
+                        if let first = subviews.first {
+                            first
+                            Spacer(minLength: 8)
+                            ForEach(subviews.dropFirst()) { $0 }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     /// 1分ずつ。押し続けると5分ずつ変わる。

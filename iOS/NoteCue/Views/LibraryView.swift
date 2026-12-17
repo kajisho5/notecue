@@ -18,8 +18,14 @@ struct LibraryView: View {
     ].compactMap { $0 }
 
     var body: some View {
+        VerticalBarReader { verticalBar in
+            page(verticalBar: verticalBar)
+        }
+    }
+
+    private func page(verticalBar: Bool) -> some View {
         @Bindable var store = store
-        content
+        return content
             .navigationTitle(L.libraryTitle)
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
@@ -27,21 +33,34 @@ struct LibraryView: View {
                     NavigationLink {
                         SettingsView()
                     } label: {
-                        Label(L.settings, systemImage: "gearshape")
-                            .labelStyle(.titleAndIcon)
+                        BarLabel(title: L.settings, systemImage: "gearshape", vertical: verticalBar)
                     }
+                    .plainButton(verticalBar)
                 }
+                .sharedBackgroundVisibility(verticalBar ? .hidden : .automatic)
+                .verticalPreferred()
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        store.isPickerPresented = true
-                    } label: {
-                        Label(L.choosePowerPoint, systemImage: "plus")
-                            .labelStyle(.titleAndIcon)
-                            .fontWeight(.semibold)
+                    if verticalBar {
+                        Button {
+                            store.isPickerPresented = true
+                        } label: {
+                            BarLabel(title: L.choosePowerPoint, systemImage: "plus", vertical: true,
+                                     prominent: store.importing == nil)
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(store.importing != nil)
+                    } else {
+                        Button {
+                            store.isPickerPresented = true
+                        } label: {
+                            BarLabel(title: L.choosePowerPoint, systemImage: "plus")
+                        }
+                        .buttonStyle(.glassProminent)
+                        .disabled(store.importing != nil)
                     }
-                    .buttonStyle(.glassProminent)
-                    .disabled(store.importing != nil)
                 }
+                .sharedBackgroundVisibility(verticalBar ? .hidden : .automatic)
+                .verticalPreferred()
             }
             .fileImporter(isPresented: $store.isPickerPresented, allowedContentTypes: Self.fileTypes) { result in
                 if case .success(let url) = result { store.enqueue(url) }
@@ -124,10 +143,14 @@ struct LibraryView: View {
                 if let importing = store.importing {
                     ImportingRow(importing: importing)
                         .listRowSeparatorTint(Color.hairline)
+                        .listRowSeparator(.hidden, edges: .top)
+                        .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 12))
                 }
                 ForEach(store.decks) { deck in
                     row(deck)
                         .listRowSeparatorTint(Color.hairline)
+                        .listRowSeparator(.hidden, edges: .top)
+                        .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 8))
                         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                             Button(L.delete, role: .destructive) { deckToDelete = deck }
                         }
@@ -196,7 +219,7 @@ struct DeckRow: View {
             .buttonStyle(.plain)
             .accessibilityLabel(L.moreActions(deck.title))
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, 6)
         .contextMenu { menuItems }
     }
 
@@ -211,9 +234,17 @@ struct DeckRow: View {
 struct ImportingRow: View {
     @Environment(LibraryStore.self) private var store
     let importing: LibraryStore.Importing
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HStack(spacing: 14) {
+            if !typeSize.isAccessibilitySize {
+                // まだ絵がないので、空の枠だけ出す。
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .fill(Color.buttonFace)
+                    .frame(width: 80, height: 45)
+                    .accessibilityHidden(true)
+            }
             VStack(alignment: .leading, spacing: 6) {
                 Text(importing.name)
                     .font(.headline)
@@ -237,7 +268,7 @@ struct ImportingRow: View {
             .buttonStyle(FaceCapsuleStyle())
         }
         .frame(minHeight: 68)
-        .padding(.vertical, 8)
+        .padding(.vertical, 6)
         .accessibilityElement(children: .contain)
     }
 }
@@ -245,47 +276,64 @@ struct ImportingRow: View {
 /// 空の一覧。最初の案内を兼ねる。
 struct EmptyLibraryView: View {
     @Environment(LibraryStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 14) {
-                Image(systemName: "doc.text")
-                    .font(.system(size: 56, weight: .light))
-                    .foregroundStyle(Color.subText)
-                    .padding(.bottom, 14)
-                    .accessibilityHidden(true)
-                Text(L.emptyTitle)
-                    .font(.title2.weight(.bold))
-                    .multilineTextAlignment(.center)
-                Text(L.emptyMessage)
-                    .font(.subheadline)
-                    .foregroundStyle(Color.subText)
-                    .multilineTextAlignment(.center)
-                VStack(spacing: 12) {
-                    Button {
-                        store.isPickerPresented = true
-                    } label: {
-                        Label(L.choosePowerPoint, systemImage: "plus")
-                            .font(.headline)
-                            .frame(minHeight: 52)
-                    }
-                    .buttonStyle(FilledCapsuleStyle())
-                    Button {
-                        store.openSample()
-                    } label: {
-                        Text(L.trySample)
-                            .font(.headline)
-                            .frame(maxWidth: .infinity, minHeight: 52)
-                    }
-                    .buttonStyle(FaceCapsuleStyle())
-                }
-                .frame(maxWidth: 300)
-                .padding(.top, 22)
+        // 収まるときは中央に置く。文字が大きくて収まらないときは縦に動かせるようにする。
+        ViewThatFits(in: .vertical) {
+            guide
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            ScrollView {
+                guide
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 16)
             }
-            .padding(.horizontal, 32)
-            .frame(maxWidth: .infinity)
-            .containerRelativeFrame(.vertical, alignment: .center)
         }
-        .scrollBounceBehavior(.basedOnSize)
+    }
+
+    private var guide: some View {
+        VStack(spacing: 14) {
+            Image(systemName: "doc.text")
+                .font(.system(size: 56, weight: .light))
+                .foregroundStyle(Color.subText)
+                .padding(.bottom, 14)
+                .accessibilityHidden(true)
+            Text(L.emptyTitle)
+                .font(.title2.weight(.bold))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(L.emptyMessage)
+                .font(.subheadline)
+                .foregroundStyle(Color.subText)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: 12) {
+                Button {
+                    store.isPickerPresented = true
+                } label: {
+                    Label(L.choosePowerPoint, systemImage: "plus")
+                        .font(.headline)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 10)
+                        .frame(minHeight: 52)
+                }
+                .buttonStyle(FilledCapsuleStyle())
+                Button {
+                    store.openSample()
+                } label: {
+                    Text(L.trySample)
+                        .font(.headline)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 10)
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                }
+                .buttonStyle(FaceCapsuleStyle())
+            }
+            .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 300)
+            .padding(.top, 22)
+        }
+        .padding(.horizontal, typeSize.isAccessibilitySize ? 16 : 32)
     }
 }

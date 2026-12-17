@@ -6,6 +6,8 @@ import NoteCueCore
 struct TimerButton: View {
     @Environment(PrompterModel.self) private var model
     @State private var lastPhase: TalkTimer.Phase?
+    /// 縦の列（iPhone Duo）に置くときは、2行に積む。
+    var stacked = false
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
@@ -38,7 +40,9 @@ struct TimerButton: View {
 
     private func face(_ display: TalkTimer.Display) -> some View {
         let colors = TimerButton.colors(display.phase)
-        return HStack(spacing: 6) {
+        let layout = stacked ? AnyLayout(VStackLayout(spacing: 2)) : AnyLayout(HStackLayout(spacing: 6))
+        let shape = RoundedRectangle(cornerRadius: stacked ? 16 : 22, style: .continuous)
+        return layout {
             if display.phase == .ready {
                 Image(systemName: "play.fill").font(.footnote)
             } else if display.phase == .warning || display.phase == .over {
@@ -46,14 +50,18 @@ struct TimerButton: View {
             }
             Text(L.timerText(display))
                 .monospacedDigit()
-                .lineLimit(1)
+                .lineLimit(stacked ? 3 : 1)
+                .multilineTextAlignment(.center)
+                .minimumScaleFactor(stacked ? 0.8 : 1)
         }
-        .font(.headline.weight(.bold))
+        .font(stacked ? .subheadline.weight(.bold) : .headline.weight(.bold))
         .foregroundStyle(colors.text)
-        .padding(.horizontal, 16)
+        .padding(.horizontal, stacked ? 6 : 16)
+        .padding(.vertical, stacked ? 8 : 0)
+        .frame(width: stacked ? 68 : nil)
         .frame(minHeight: 44)
-        .background(colors.face, in: Capsule())
-        .contentShape(Capsule())
+        .background(colors.face, in: shape)
+        .contentShape(shape)
     }
 
     static func colors(_ phase: TalkTimer.Phase) -> (face: Color, text: Color) {

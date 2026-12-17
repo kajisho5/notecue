@@ -89,6 +89,8 @@ struct NoteArea: View {
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Color.subText)
                 .padding(.bottom, 4)
+                // 目印なので、文字の拡大はここまでにして本文に重ならないようにする。
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
