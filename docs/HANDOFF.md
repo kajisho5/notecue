@@ -4,27 +4,41 @@
 
 ## 今の状態
 
-- **コードは1行も書いていない。実装はまだ承認されていない。**
+- **2026-12-17 に持ち主の「GO」が出た。実装中。**（iPhone Duo の縦の列の案は指定がなかったので、見本どおりの案B＝記号の下に言葉、で進めている）
 - できているもの：
-  - 設計書（`docs/design-spec.md`）
-  - デザインの決まり（`DESIGN.md`）
-  - A案（めくる）の全画面の見本（`design/mocks/`、まとめ画像は `design/overview/`）
-  - 3案の比較の下書き（`design/archive/`）
-- **今は持ち主の「GO」を待っている。** 設計書と見本を見せた段階で止まっている
-- 持ち主に確認を頼んでいる点：設計書 2章「Claude が補った点」（タイマーの始め方、「文字と時間」という名前、記号だけのボタンの例外 など）
-- A案にしたのは Claude の選択（持ち主は「おまかせ」と言っただけで、明示の選択ではない）
+  - 画面を持たない部分（`iOS/Core`）：pptx の読み取り、保存、めくり、タイマー。テスト 24件が Linux と CI で通る
+  - アプリ本体（`iOS/NoteCue`）：S-01〜S-05 の画面、日英の文面、色、サンプルの資料。**まだ Mac でビルドが通ったことを確かめていない**（CI の Mac ランナーが順番待ちのまま）
+  - CI（`.github/workflows/ci.yml`）：取り込みのテスト（Linux）と、シミュレータでのビルド・画面写真（Mac）
+  - TestFlight の手順（`.github/workflows/testflight.yml`）。まだ動かしていない
+  - アイコン3案（`design/icon/`）。仮に B案を入れてある
+  - App Store の文面とプライバシーポリシーの下書き（`docs/appstore/`）
+- 小さな絵は「スライドの中のいちばん大きい画像」で作る形にした（設計書4章）。iOS 標準の表示機能で描けるかは、CI の試作テストで確かめる途中
 
 ## 次にやること（順番どおり）
 
-1. 持ち主の返事を読む。直しがあれば、`design/build.py` と設計書を直して `bash design/make.sh`、design-check-skill の監査をやり直して、もう一度見せる
-2. 「GO」が出たら、`kajisho5/runway` の `docs/playbook.md` を全部読む
-3. 最初の試作で確かめる：pptx のスライドの小さな絵を作れるか（設計書4章）。だめなら題名と主な画像だけの目印にする
-4. アプリのアイコンを3案出して選んでもらう（TestFlight の前）
-5. 設計書どおりに実装 → テスト → runway で TestFlight → App Store の準備まで、確認を挟まずやり切る。審査に出すボタンだけ持ち主が押す
+1. CI の Mac のビルドを通す（`gh api repos/kajisho5/notecue/actions/runs` で結果を見る。エラーは1つずつ直す）
+2. CI が撮った画面写真（artifact `screens-…`）を、見本（`design/mocks/`）と見比べて直す。ライトとダーク、最大の文字サイズ、英語も見る
+3. iPhone Duo：Xcode 27 のランナー（`xcode-27`）で撮った画面写真で、縦の列を確かめる。独自の見た目のボタンは `ToolbarItem { … }.axisBehavior(.verticalPreferred)`（iOS 27.1 以降）で縦の列に入れられる（Apple の資料で確認。まだ試していない）。いま縦の列がありうるかは `@Environment(\.toolbarVerticalEdge)`
+4. runway につなぐ（下の「runway につなぐ」）→ TestFlight に送る
+5. swiftui-pro のスキルでコードを見直す。design-check-skill で実物の画面写真を監査する
+6. App Store の準備（`docs/appstore/listing-draft.md` を runway の `templates/appstore/` の形にする）。審査に出すボタンだけ持ち主が押す
+
+## runway につなぐ（まだ）
+
+このセッションからは runway に書き込めなかった（権限がない）。次のどちらかが要る。
+
+- 持ち主が runway への書き込みを許可する → Claude が `repos.txt` に `kajisho5/notecue` を足して push（sync-secrets が動く）、Actions「apple-bundle-id」で Bundle ID を登録
+- または持ち主が自分でやる（下の「持ち主に Apple 側で頼むこと」の前に）
+
+## 持ち主に決めてもらうこと
+
+- アイコン（A・B・C）
+- 価格、配る国（EU の27か国を外すか）、著作権の表示、サポートとプライバシーポリシーの URL（`docs/appstore/listing-draft.md` の「未定」）
+- 設計書2章「Claude が補った点」と、16章の末尾「監査で足した動き」（違っていれば直す）
 
 ## 守ること
 
-- 「GO」が出るまで、実装・main への実装の push・リリースをしない
+- 審査に出すボタンは持ち主が押す。main へのマージは、持ち主が TestFlight で確かめてから
 - 着手前に、設計書3章のバージョン表を公式ページで確かめ直す（2026-12-17 に確認済み。GitHub のランナーに Xcode 27.3 が入ったかを見る）
 - 事実・推測・未確認を分けて報告する。設計書15章の未確認事項を1つずつ片付ける
 - 頼まれていない機能を足さない。Keynote 対応はバージョン 1.0 に入れない
@@ -35,7 +49,7 @@
 - Cloudflare を使うとき（プライバシーポリシーのページなど）は `kajisho5/tower` を見る。seventh-well.com への置き方は未確認なので、持ち主に確かめる
 - TestFlight の仕組みを呼ぶときは `runner: xcode-27`・`xcode: "27"` を指定する（runway の既定は `macos-15`・Xcode 26 で、iPhone Duo に必要な iOS 27.1 SDK がない）
 
-## 持ち主に Apple 側で頼むこと（「GO」のあと）
+## 持ち主に Apple 側で頼むこと
 
 playbook の 3-1 のとおり。Bundle ID は `io.github.kajisho5.notecue`。
 

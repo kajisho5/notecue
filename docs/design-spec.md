@@ -1,7 +1,7 @@
-# NoteCue 詳細設計書（承認待ち）
+# NoteCue 詳細設計書
 
 2026-12-17 時点。パワポ（pptx）を入れると、発表者ノートを手元の iPhone・iPad で大きく読めるカンペアプリ。
-**実装はまだ承認されていない。** 状況は `docs/HANDOFF.md` を先に読むこと。
+**2026-12-17 に持ち主の「GO」が出て、実装中。** 状況は `docs/HANDOFF.md` を先に読むこと。
 
 この設計書は Apple の Human Interface Guidelines（HIG）に従う。HIG と見た目の好みがぶつかったら HIG を優先し、その旨を持ち主に報告する。
 
@@ -54,7 +54,7 @@
 | 補3 | 残りわずかの表示を「あと2分」から「**あと少し 1:52**」に変えた | 残り2分を切ってからも秒が進むので、固定の「あと2分」は合わなくなる |
 | 補4 | 記号だけのボタンは「閉じる（×）」「戻る（‹）」「その他（…）」の3つだけ認める。ほかは言葉を添える | HIG が「戻る・閉じるは文字でなく標準の記号」と定めているため（HIG 優先）。「…」はメニューを開く標準の記号 |
 | 補5 | iPad の最初の文字の大きさは iPhone より大きい（44pt 相当） | 演台に置く距離は同じでも、画面が広いので大きく読める |
-| 補6 | アプリのアイコンは、この設計書の範囲に入れていない | 「GO」のあと、TestFlight に出す前に別に3案を出す |
+| 補6 | アプリのアイコンは、この設計書の範囲に入れていない | 「GO」のあと3案を描いた（`design/icon/`）。持ち主が選ぶまで、仮に B案を入れてある |
 
 ## 3. 技術選定
 
@@ -76,6 +76,8 @@
 | zip の展開 | ZIPFoundation 0.9.21（MIT、11月21日公開） | https://github.com/weichsel/ZIPFoundation/releases |
 | XML の解析 | Foundation の XMLParser（標準） | 追加ライブラリなし |
 | プロジェクト生成 | XcodeGen | kajisho5/runway `docs/playbook.md` |
+| Swift の言語モード | 6（並行処理の検査あり） | `iOS/project.yml`、`iOS/Core/Package.swift` |
+| この場（Linux）でのテスト | Swift 6.4.3 で `iOS/Core` をテスト | https://www.swift.org/install/linux/ |
 | CI のランナー | GitHub Actions の `xcode-27`（macOS 27.0.1、Xcode 27.0〜27.2、iPhone Duo のシミュレータあり） | https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md |
 
 - 事実：GitHub のランナーには 2026-12-17 時点で Xcode 27.3 がまだ入っていない。入るまでは 27.2 で作る（iPhone Duo に必要な iOS 27.1 SDK 以降を満たす）
@@ -98,9 +100,11 @@ pptx は公開仕様の zip＋XML。
 
 pptx の中にスライドごとの画像は入っていない（1枚目の縮小画像だけ入っている場合がある）。iPhone には pptx を正確に絵にする公式の仕組みもない。
 
-- 第1候補：iOS 標準のプレビュー機能で pptx を描かせ、1枚ずつ縮小画像にする（スライド単位で切り出せるか、崩れの程度は未確認）
-- 第2候補：題名とスライド内の一番大きい画像だけで「目印」を自前で描く
-- どちらも無理なスライドは、番号と題名だけ出す（見本の絵の場所は空の枠になる）
+- 第1候補：iOS 標準の表示機能で pptx を描かせ、1枚ずつ縮小画像にする（スライド単位で切り出せるか、崩れの程度は未確認）
+- 第2候補：スライド内の一番大きい画像で「目印」を作る
+- どちらも無理なスライドは、絵の場所にスライドの番号を出す
+
+**バージョン 1.0 は第2候補で実装した。** 取り込むときに、スライドの中でいちばん大きい画像（PNG・JPEG など）を小さな JPEG にして保存する。画像のないスライドは、絵の場所に番号を出す。第1候補は CI の試作テスト（`iOS/NoteCueUITests/ThumbnailProbeTests.swift`）で確かめる。結果は 15章に書く。
 
 見本の小さな絵は、灰色の四角で描いた仮のもの。
 
@@ -266,9 +270,9 @@ pptx の中にスライドごとの画像は入っていない（1枚目の縮�
 ## 7. 状態管理
 
 - `LibraryStore`（@Observable）：資料の一覧、取り込み、削除、名前の変更
-- `PrompterModel`（@Observable）：今の位置、めくり、タイマー（始める前・動いている・一時停止）、持ち時間
+- `PrompterModel`（@Observable）：今の位置、めくり、タイマー（始める前・動いている・一時停止）、持ち時間。めくりとタイマーの決まりそのものは `iOS/Core` の `SlideNavigator`・`TalkTimer`（単体テストあり）
 - `DisplaySettings`（@AppStorage）：文字の大きさ、行の間隔、非表示スライドの扱い
-- 取り込みは `PptxImporter`（画面と切り離した処理。単体テストを書く）
+- 取り込みは `iOS/Core` の `PptxReader`（画面と切り離した処理。単体テストあり）
 
 ## 8. データ構造
 
@@ -280,10 +284,12 @@ struct Deck: Codable, Identifiable {
   var lastOpenedAt: Date?
   var lastSlideIndex: Int    // 続きから開く
   var targetSeconds: Int?    // 持ち時間（任意）
+  var slideAspect: Double    // スライドの横÷縦（小さな絵の形に使う）
+  var isSample: Bool         // 同梱のサンプルから作った資料
   var slides: [Slide]
 }
 struct Slide: Codable, Identifiable {
-  var id: Int                // 並び順
+  var id: Int                // 並び順（0 始まり）
   var title: String?
   var isHidden: Bool
   var notes: [NoteParagraph] // 空ならノートなし
@@ -298,17 +304,21 @@ struct NoteParagraph: Codable { var text: String; var isBold: Bool }
 
 ```
 notecue/
-  README.md  CLAUDE.md  DESIGN.md  LICENSE  VERSION
-  docs/            HANDOFF.md、design-spec.md
-  design/          build.py（見本の生成）、make.sh、mocks/、overview/（まとめ画像）、archive/（3案の比較）
+  README.md  CLAUDE.md  DESIGN.md
+  docs/            HANDOFF.md、design-spec.md、appstore/（文面とプライバシーポリシーの下書き）
+  design/          build.py（見本の生成）、make.sh、mocks/、overview/（まとめ画像）、icon/（アイコンの案）、archive/（3案の比較）
   iOS/
     project.yml    XcodeGen
+    Core/          画面を持たない部分（Swift Package）。Models、PptxReader（取り込み）、DeckStorage（保存）、
+                   SlideNavigator（めくり）、TalkTimer（時間）と、そのテスト（架空の pptx 数種）
     NoteCue/
-      App/  Models/  Import/  Stores/  Views/  Resources/（Localizable.xcstrings、Sample.pptx、Assets）
-    NoteCueTests/  取り込みのテスト（架空の pptx 数種）
-  appstore/        listing.json（日・英の説明文）
-  .github/workflows/  testflight.yml、appstore-prepare.yml
+      App/  Stores/  Views/  Resources/（Localizable.xcstrings、Sample-ja/en.pptx、Demo/、Assets）
+    NoteCueUITests/  シミュレータで全画面を開いて画面写真を撮るテスト
+    tools/         文面・色・サンプル資料を作るスクリプト
+  .github/workflows/  ci.yml、testflight.yml
 ```
+
+Models と取り込みを `iOS/Core` に分けたのは、Mac がなくても Linux でテストを回せるようにするため（前の案では `NoteCue/Models`・`NoteCue/Import` だった）。
 
 ## 10. 配布
 
