@@ -40,30 +40,53 @@ struct TimerButton: View {
 
     private func face(_ display: TalkTimer.Display) -> some View {
         let colors = TimerButton.colors(display.phase)
-        let layout = stacked ? AnyLayout(VStackLayout(spacing: 2)) : AnyLayout(HStackLayout(spacing: 6))
         let shape = RoundedRectangle(cornerRadius: stacked ? 16 : 22, style: .continuous)
-        return layout {
-            if display.phase == .ready {
-                Image(systemName: "play.fill").font(.footnote)
-            } else if display.phase == .warning || display.phase == .over {
-                Image(systemName: "exclamationmark.triangle")
+        return Group {
+            if stacked {
+                stackedFace(display)
+            } else {
+                HStack(spacing: 6) {
+                    symbol(display.phase)
+                    Text(L.timerText(display))
+                        .monospacedDigit()
+                        .lineLimit(1)
+                }
             }
-            // 縦の列では、言葉と時間を別の行にする（1行だと時間が切れて見えなくなる）。
-            Text(stacked ? L.timerText(display).replacing(" ", with: "\n") : L.timerText(display))
-                .monospacedDigit()
-                .lineLimit(stacked ? 2 : 1)
-                .multilineTextAlignment(.center)
-                .minimumScaleFactor(stacked ? 0.6 : 1)
-                .fixedSize(horizontal: false, vertical: true)
         }
         .font(stacked ? .subheadline.weight(.bold) : .headline.weight(.bold))
         .foregroundStyle(colors.text)
         .padding(.horizontal, stacked ? 6 : 16)
-        .padding(.vertical, stacked ? 8 : 0)
         .frame(width: stacked ? 72 : nil)
         .frame(minHeight: 44)
         .background(colors.face, in: shape)
         .contentShape(shape)
+    }
+
+    /// 縦の列（iPhone Duo）用。バーの高さに収まるよう、必ず2段にする（上：記号と言葉、下：時間など）。
+    private func stackedFace(_ display: TalkTimer.Display) -> some View {
+        let parts = L.timerText(display).split(separator: " ", maxSplits: 1).map(String.init)
+        return VStack(spacing: 0) {
+            HStack(spacing: 3) {
+                symbol(display.phase)
+                    .font(.caption.weight(.bold))
+                Text(parts.first ?? "")
+            }
+            if parts.count > 1 {
+                Text(parts[1])
+            }
+        }
+        .monospacedDigit()
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+    }
+
+    @ViewBuilder
+    private func symbol(_ phase: TalkTimer.Phase) -> some View {
+        if phase == .ready {
+            Image(systemName: "play.fill").font(.footnote)
+        } else if phase == .warning || phase == .over {
+            Image(systemName: "exclamationmark.triangle")
+        }
     }
 
     static func colors(_ phase: TalkTimer.Phase) -> (face: Color, text: Color) {
