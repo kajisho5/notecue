@@ -30,16 +30,21 @@ jobs:
         run: swift test --package-path iOS/Core
 
   app:
-    name: ビルドと画面写真
-    runs-on: xcode-27
-    timeout-minutes: 60
+    name: ビルドと画面写真（${{ matrix.runner }}）
+    # xcode-27：iPhone Duo のシミュレータがある。macos-26：Xcode 26（iPhone・iPad の確認用）。
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [xcode-27, macos-26]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v6
       - name: Xcode を選ぶ
         run: |
           set -euo pipefail
           ls /Applications | grep -i xcode
-          XCODE=$(ls -d /Applications/Xcode_27*.app | sort -V | tail -1)
+          XCODE=$(ls -d /Applications/Xcode_2[67]*.app | grep -vi beta | sort -V | tail -1)
           sudo xcode-select -s "$XCODE"
           xcodebuild -version
           swift --version
@@ -84,11 +89,11 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: screens
+          name: screens-${{ matrix.runner }}
           path: screens
           if-no-files-found: warn
       - uses: actions/upload-artifact@v6
         if: failure()
         with:
-          name: build-log
+          name: build-log-${{ matrix.runner }}
           path: ${{ runner.temp }}/build.log
