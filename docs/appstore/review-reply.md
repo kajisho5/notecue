@@ -5,7 +5,9 @@ App Store Connect の返信欄に貼る文面。画面収録を添付して送�
 ```
 Hello,
 
-Thank you for reviewing NoteCue. Here is the requested information, numbered as in your message. 1. SCREEN RECORDING
+Thank you for reviewing NoteCue. Here is the requested information, numbered as in your message.
+
+1. SCREEN RECORDING
 A screen recording from a physical iPhone is attached. It starts with launching the app, opens the sample, moves through the slides, uses the slide list, the text settings and the timer, and imports a .pptx file.
 
 2. PURPOSE AND AUDIENCE
@@ -13,8 +15,8 @@ For people who give talks with PowerPoint slides: speakers, teachers, students, 
 
 3. HOW TO USE IT (no account, no login, no extra hardware)
 - Without a file: on the first screen tap "Try the Sample" (or Settings > "Open the Sample Slides"). The built-in sample has six slides, including a hidden slide and a slide without notes.
-- With your own file: tap "Choose a PowerPoint", pick any .pptx in the Files picker. The notes open at once.
-- In the notes screen: tap "Next" / "Back" or swipe to change slides. "Slides" shows the slide list to jump to any slide. "Text & Time" changes text size, line spacing and the talk time. Tap the timer to start, pause or reset it.
+- With your own file: tap "Choose PowerPoint File", pick any .pptx in the Files picker. The notes open at once.
+- In the notes screen: tap "Next" / "Back" or swipe to change slides. "List" shows the slide list to jump to any slide. "Text & Time" changes text size, line spacing and the talk time. Tap the timer to start, pause, resume or start it over.
 
 4. EXTERNAL SERVICES
 None. The app has no server, no analytics, no ads, no AI service, no authentication and no payment processor. It makes no network requests. Files are read and stored on the device only. The only link is the privacy policy, which opens in Safari.
