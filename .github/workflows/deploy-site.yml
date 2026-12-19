@@ -1,0 +1,22 @@
+# サポートとプライバシーポリシーのページを https://seventh-well.com/notecue/ に公開する。
+# 鍵は kajisho5/tower が入れる（tower の projects/notecue.toml）。プルリクエストでは動かさない。
+name: deploy-site
+
+on:
+  # main では、ページを変えたら公開する。作業ブランチでは、site/deploy-request.txt を書き換えたときだけ公開する。
+  push:
+    branches: [main]
+    paths: [site/**, .github/workflows/deploy-site.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    uses: kajisho5/tower/.github/workflows/deploy-workers.yml@main
+    with:
+      working-directory: site
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

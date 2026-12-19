@@ -1,0 +1,99 @@
+import SwiftUI
+import NoteCueCore
+
+/// ノートの本文。主役。本文だけが縦に動き、「前へ」「次へ」は常に見えている。
+struct NoteArea: View {
+    @Environment(PrompterModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(DisplayKeys.textScaleIndex) private var textScaleIndex = DisplayOptions.defaultTextScaleIndex
+    @AppStorage(DisplayKeys.lineSpacingIndex) private var lineSpacingIndex = DisplayOptions.defaultLineSpacingIndex
+    /// iPhone の文字サイズ設定（Dynamic Type）に合わせて伸び縮みする基準。
+    @ScaledMetric(relativeTo: .title) private var compactBase: CGFloat = 28
+    @ScaledMetric(relativeTo: .title) private var wideBase: CGFloat = 44
+    @State private var hasMoreBelow = false
+    let wide: Bool
+
+    private var fontSize: CGFloat {
+        let index = min(max(textScaleIndex, 0), DisplayOptions.textScales.count - 1)
+        return (wide ? wideBase : compactBase) * DisplayOptions.textScales[index]
+    }
+
+    private var lineGap: CGFloat {
+        let index = min(max(lineSpacingIndex, 0), DisplayOptions.lineSpacings.count - 1)
+        // 書体そのものの行の高さ（およそ 1.2 倍）との差を足す。
+        return max(0, fontSize * (DisplayOptions.lineSpacings[index] - 1.2))
+    }
+
+    var body: some View {
+        let slide = model.current
+        ScrollView {
+            VStack(alignment: .leading, spacing: fontSize * 0.75) {
+                if slide.notes.isEmpty {
+                    emptyNote(slide)
+                } else {
+                    ForEach(Array(slide.notes.enumerated()), id: \.offset) { _, paragraph in
+                        Text(paragraph.text)
+                            .font(.system(size: fontSize, weight: paragraph.isBold ? .bold : .medium))
+                            .lineSpacing(lineGap)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 6)
+            .padding(.bottom, 28)
+        }
+        .id(slide.id)
+        .transition(reduceMotion ? .identity : .push(from: model.movedForward ? .trailing : .leading))
+        .onScrollGeometryChange(for: Bool.self) { geometry in
+            geometry.contentSize.height - geometry.contentOffset.y - geometry.containerSize.height > 12
+        } action: { _, newValue in
+            hasMoreBelow = newValue
+        }
+        .overlay(alignment: .bottom) {
+            if hasMoreBelow { moreBelow }
+        }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: slide.id)
+        .clipped()
+        // 左へ払うと「次へ」、右へ払うと「前へ」。縦に払うと本文が動く。
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 30).onEnded { value in
+                let dx = value.translation.width, dy = value.translation.height
+                guard abs(dx) > 60, abs(dx) > abs(dy) * 2 else { return }
+                if dx < 0 { model.goNext() } else { model.goPrevious() }
+            }
+        )
+    }
+
+    private func emptyNote(_ slide: Slide) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if let title = slide.title {
+                Text(title)
+                    .font(.system(size: fontSize, weight: .bold))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityHidden(true)
+            }
+            // 題名もないスライドでは「題名だけを表示」と言わない。
+            Text(slide.title == nil ? L.noNotesNoTitle : L.noNotesOnSlide)
+                .font(.subheadline)
+                .foregroundStyle(Color.subText)
+        }
+    }
+
+    /// 続きがあるときの目印（下端をぼかし、「続きは下へ」と出す）。
+    private var moreBelow: some View {
+        ZStack(alignment: .bottomTrailing) {
+            LinearGradient(colors: [Color(.systemBackground).opacity(0), Color(.systemBackground)],
+                           startPoint: .top, endPoint: .bottom)
+                .frame(height: 56)
+            Label(L.moreBelow, systemImage: "chevron.down")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Color.subText)
+                .padding(.bottom, 4)
+                // 目印なので、文字の拡大はここまでにして本文に重ならないようにする。
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
