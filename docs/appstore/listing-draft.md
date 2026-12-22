@@ -12,8 +12,8 @@
 | 価格 | 500円（日本。ほかの国は Apple が自動で換算） |
 | 配る国 | EU の27か国を外した全部 |
 | 著作権の表示 | 2026 SEVENTHWELL |
-| プライバシーポリシーの URL | `https://seventh-well.com/notecue/privacy/`（英語は `/notecue/en/privacy/`） |
-| サポートの URL | `https://seventh-well.com/notecue/support/`（英語は `/notecue/en/support/`） |
+| プライバシーポリシーの URL | `https://notecue.seventh-well.com/privacy/`（英語は `/en/privacy/`） |
+| サポートの URL | `https://notecue.seventh-well.com/support/`（英語は `/en/support/`） |
 | プライバシーの申告 | データを集めない（No, we do not collect data from this app） |
 
 ## 日本語

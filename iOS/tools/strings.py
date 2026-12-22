@@ -151,7 +151,7 @@ STRINGS = {
     "settings.openSample": ("Open the Sample Slides", "サンプルの資料を開く"),
     "settings.writeReview": ("Write a Review", "レビューを書く"),
     "settings.privacy": ("Privacy Policy", "プライバシーポリシー"),
-    "settings.privacyURL": ("https://seventh-well.com/notecue/en/privacy/", "https://seventh-well.com/notecue/privacy/"),
+    "settings.privacyURL": ("https://notecue.seventh-well.com/en/privacy/", "https://notecue.seventh-well.com/privacy/"),
     "settings.licenses": ("Licenses", "ライセンス表示"),
     "settings.version": ("Version", "バージョン"),
     "settings.privacyNote": ("NoteCue never sends your slides off this %@.", "NoteCue は、取り込んだ資料をこの %@ の外へ送りません。"),

@@ -1317,13 +1317,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "https://seventh-well.com/notecue/en/privacy/"
+            "value": "https://notecue.seventh-well.com/en/privacy/"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "https://seventh-well.com/notecue/privacy/"
+            "value": "https://notecue.seventh-well.com/privacy/"
           }
         }
       }

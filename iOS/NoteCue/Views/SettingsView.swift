@@ -73,7 +73,7 @@ struct TextPage: View {
 enum AppInfo {
     /// プライバシーポリシーの置き場所（言語ごとのページ）。
     @MainActor static var privacyPolicyURL: URL {
-        URL(string: L.privacyPolicyURL) ?? URL(string: "https://seventh-well.com/notecue/privacy/")!
+        URL(string: L.privacyPolicyURL) ?? URL(string: "https://notecue.seventh-well.com/privacy/")!
     }
 
     /// App Store の「レビューを書く」画面。

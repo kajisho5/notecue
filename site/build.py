@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""NoteCue の紹介・サポート・プライバシーポリシーのページを作る（seventh-well.com/notecue/ 用）。
+"""NoteCue の紹介・サポート・プライバシーポリシーのページを作る（notecue.seventh-well.com 用）。
 
-使い方: python3 site/build.py   → site/public/notecue/ に書き出す（書き出した結果もコミットする）。
+使い方: python3 site/build.py   → site/public/ に書き出す（書き出した結果もコミットする）。
 外部のファイル（書体・画像・スクリプト）は読み込まない。
 """
 from pathlib import Path
 import html, json, shutil
 from PIL import Image
 
-OUT = Path(__file__).parent / "public" / "notecue"
-BASE = "/notecue"
+OUT = Path(__file__).parent / "public"
+BASE = ""
 ROOT = Path(__file__).parent.parent
-SITE = "https://seventh-well.com"
+SITE = "https://notecue.seventh-well.com"
 APP_ID = "6848601480"
 STORE = {"ja": f"https://apps.apple.com/jp/app/id{APP_ID}", "en": f"https://apps.apple.com/app/id{APP_ID}"}
 CONTACT = "info@seventh-well.com"
@@ -70,7 +70,7 @@ def structured(lang):
             "description": T[lang]["desc"], "applicationCategory": "BusinessApplication",
             "operatingSystem": "iOS 26, iPadOS 26", "url": SITE + url(lang), "downloadUrl": STORE[lang],
             "image": f"{SITE}{BASE}/img/og-{lang}.png", "inLanguage": ["ja", "en"],
-            "author": {"@type": "Organization", "name": "SEVENTHWELL", "url": SITE + "/"},
+            "author": {"@type": "Organization", "name": "SEVENTHWELL", "url": "https://seventh-well.com/"},
             "offers": {"@type": "Offer", "price": "500", "priceCurrency": "JPY"}}
     return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + "</script>\n"
 

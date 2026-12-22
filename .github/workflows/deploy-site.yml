@@ -1,4 +1,4 @@
-# サポートとプライバシーポリシーのページを https://seventh-well.com/notecue/ に公開する。
+# サポートとプライバシーポリシーのページを https://notecue.seventh-well.com に公開する。
 # 鍵は kajisho5/tower が入れる（tower の projects/notecue.toml）。プルリクエストでは動かさない。
 name: deploy-site
 

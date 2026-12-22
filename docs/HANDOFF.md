@@ -28,7 +28,7 @@
 - 検索からの見つけやすさ（持ち主が 2026-12-22 に「全部やって」）
   - App Store の名前を「NoteCue：発表者ノートのカンペ」「NoteCue: Speaker Notes」に。ホーム画面の名前は NoteCue のまま。サブタイトルとキーワードも変えた（`listing.json`。1.0.1 で出る）
   - キーワードは100バイトまで（日本語は1文字3バイト）、1語は3文字以上、名前・サブタイトルと同じ言葉は入れない、ほかのアプリの名前（PowerPoint など）は入れられない（Apple の Platform version information）
-  - 公式ページに App Store へのボタン、画面、使い方の手順、Smart App Banner、共有用の画像、構造化データ、`/notecue/sitemap.xml` を足した。画面と共有用の画像は `docs/appstore/` から作るので、画像を作り直したら `python3 site/build.py` も動かす
+  - 公式ページに App Store へのボタン、画面、使い方の手順、Smart App Banner、共有用の画像、構造化データ、`/sitemap.xml` を足した。画面と共有用の画像は `docs/appstore/` から作るので、画像を作り直したら `python3 site/build.py` も動かす
   - 直す前の順位（2026-12-22、iTunes の検索）：日本「発表者ノート」8位/8件、「パワポ カンペ」4位/4件、「パワポ ノート」19位、「カンペ」「プロンプター」「プレゼン」は圏外
 - デザインの見直し（持ち主が 2026-12-22 に「おすすめで」。見本は `design/review-1.0.1/`）
   - アイコンを A案「めくるカード」に変えた。`.icon` 形式。元は `design/icon/icon.spec.json` と `src/`、作り直しは `design/icon/make.sh <fresnel の場所>`
@@ -56,7 +56,7 @@
 - アイコン：B案（「おまかせ」と言われたため。変えたければ `design/icon/` の A・C に差し替え）
 - 価格：500円（買い切り）。配る国：EU の27か国を外す
 - 著作権の表示：「2026 SEVENTHWELL」（個人の名前は出さない）
-- サポートとプライバシーポリシーのページ：`https://seventh-well.com/notecue/`（英語は `/notecue/en/`）。問い合わせ先は info@seventh-well.com
+- サポートとプライバシーポリシーのページ：`https://notecue.seventh-well.com/`（英語は `/en/`。2026-12-22 に引っ越し。前の `seventh-well.com/notecue/` は、公開中の 1.0.0 と App Store が使っているので、`site/worker.js` で新しいアドレスへ転送し続ける。会社のトップページには載せない）。問い合わせ先は info@seventh-well.com
 - 設計書2章「Claude が補った点」と、16章の末尾「監査で足した動き」は、違っていれば直す
 
 ## App Store の準備の道具
