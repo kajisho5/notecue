@@ -50,8 +50,6 @@ struct PrompterScreen: View {
             if wide {
                 NavigationSplitView(columnVisibility: .constant(.all)) {
                     SlideListView(showsCurrent: true)
-                        // 矢印キーは「次へ」「前へ」に使うので、一覧には渡さない。
-                        .focusDisabled(true)
                         .navigationTitle(model.deck.title)
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbar {

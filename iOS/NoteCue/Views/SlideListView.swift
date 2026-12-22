@@ -9,22 +9,22 @@ struct SlideListView: View {
 
     var body: some View {
         ScrollViewReader { proxy in
-            List {
-                ForEach(model.deck.slides) { slide in
-                    row(slide)
-                        .id(slide.id)
-                        .listRowSeparator(.hidden)
-                        // iPhone Duo でも、絵が選択中の印からはみ出さないように余白を決めておく。
-                        .listRowInsets(EdgeInsets(top: 6, leading: 20, bottom: 6, trailing: 20))
-                        .listRowBackground(
-                            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .fill(slide.id == model.index ? Color.selectedRow : Color.clear)
-                                .padding(.horizontal, 8)
-                        )
+            // List は使わない。iPad では List が矢印キーを先に受け取り、「次へ」「前へ」に届かなくなる。
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    ForEach(model.deck.slides) { slide in
+                        row(slide)
+                            .padding(.vertical, 6)
+                            .padding(.horizontal, 20)
+                            .background {
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                    .fill(slide.id == model.index ? Color.selectedRow : Color.clear)
+                                    .padding(.horizontal, 8)
+                            }
+                            .id(slide.id)
+                    }
                 }
             }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
             .onAppear { proxy.scrollTo(model.index, anchor: .center) }
             .onChange(of: model.index) { _, index in
                 withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(index, anchor: .center) }
