@@ -32,7 +32,7 @@ NoteCue は、パワポの「発表者ノート」を iPhone・iPad で大きく
 
 ■ できること
 ・ノートを大きな文字で表示。太字の段落は太字のまま
-・「次へ」「前へ」の大きなボタン、左右のスワイプ、キーボードやクリッカーの矢印キー・スペースキーでめくる
+・「次へ」「前へ」の大きなボタンか、左右のスワイプでめくる
 ・文字の大きさと行の間隔を、表示中に変えられる
 ・持ち時間を入れると残り時間を表示。残り2分を切るとオレンジ、過ぎると赤。色だけでなく記号と文字でも知らせます
 ・スライド一覧から、離れたスライドへ飛べる
@@ -71,7 +71,7 @@ Choose a PowerPoint (.pptx) file and NoteCue pulls out the notes for each slide.
 
 What you can do
 • Read your notes in large text. Bold paragraphs stay bold
-• Turn pages with big Next and Back buttons, a swipe, or the arrow keys and space bar on a keyboard or clicker
+• Turn pages with big Next and Back buttons or a swipe
 • Change the text size and line spacing while you present
 • Set a talk time to see how much is left. It turns orange under two minutes and red when you run over, with a symbol and words as well as color
 • Jump to any slide from the slide list

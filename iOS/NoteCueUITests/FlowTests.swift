@@ -33,14 +33,10 @@ final class FlowTests: XCTestCase {
         add(attachment)
     }
 
-    /// キーボードとクリッカー（Page Down / Page Up）でめくれる。
+    /// iPad に外付けのキーボードをつないだときの、矢印とスペース。
     func testKeys() {
         let app = launch(["-demo", "-demoScreen", "first"])
         XCTAssertTrue(isAt(app, 1, timeout: 15))
-        app.typeKey(.pageDown, modifierFlags: [])
-        XCTAssertTrue(isAt(app, 2), "Page Down で次へ")
-        app.typeKey(.pageUp, modifierFlags: [])
-        XCTAssertTrue(isAt(app, 1), "Page Up で前へ")
         app.typeKey(.rightArrow, modifierFlags: [])
         XCTAssertTrue(isAt(app, 2), "→ で次へ")
         app.typeKey(.leftArrow, modifierFlags: [])

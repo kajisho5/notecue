@@ -96,7 +96,7 @@ PAGES = {
 <p class="lead">NoteCue は、パワポ（.pptx）の発表者ノートを iPhone・iPad で大きく読むためのカンペアプリです。演台に置いて、話しながら目を落とすだけ。</p>
 <ul>
 <li>パワポのファイルを選ぶだけで、スライドごとのノートを取り出します</li>
-<li>「次へ」「前へ」の大きなボタン、スワイプ、キーボードやクリッカーでめくれます</li>
+<li>「次へ」「前へ」の大きなボタンか、左右のスワイプでめくれます</li>
 <li>持ち時間を入れると、残り時間を色と文字で知らせます</li>
 <li>資料は端末の中だけに保存します。どこにも送りません</li>
 </ul>
@@ -108,7 +108,7 @@ PAGES = {
 <p class="lead">NoteCue shows the speaker notes from your PowerPoint (.pptx) slides in large text on iPhone and iPad. Leave it on the lectern and glance down as you talk.</p>
 <ul>
 <li>Choose a PowerPoint file and NoteCue pulls out the notes for each slide</li>
-<li>Turn pages with big Next and Back buttons, a swipe, a keyboard or a clicker</li>
+<li>Turn pages with big Next and Back buttons or a swipe</li>
 <li>Set a talk time and see how much is left, in color and in words</li>
 <li>Your slides stay on your device. Nothing is sent anywhere</li>
 </ul>

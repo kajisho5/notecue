@@ -164,17 +164,11 @@ struct PrompterPage: View {
             .environment(model)
         }
         .background {
-            // 外付けのキーボードのスペースキーと、クリッカーが送る Page Down / Page Up でもめくれるようにする。
-            Group {
-                Button("") { model.goNext() }
-                    .keyboardShortcut(.space, modifiers: [])
-                Button("") { model.goNext() }
-                    .keyboardShortcut(.pageDown, modifiers: [])
-                Button("") { model.goPrevious() }
-                    .keyboardShortcut(.pageUp, modifiers: [])
-            }
-            .opacity(0)
-            .accessibilityHidden(true)
+            // iPad に外付けのキーボードをつないだときは、スペースキーでも「次へ」。
+            Button("") { model.goNext() }
+                .keyboardShortcut(.space, modifiers: [])
+                .opacity(0)
+                .accessibilityHidden(true)
         }
     }
 
