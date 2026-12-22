@@ -149,6 +149,7 @@ STRINGS = {
     "settings.howTo": ("How to Use", "使い方"),
     "settings.howTo.body": (HOWTO_EN, HOWTO_JA),
     "settings.openSample": ("Open the Sample Slides", "サンプルの資料を開く"),
+    "settings.writeReview": ("Write a Review", "レビューを書く"),
     "settings.privacy": ("Privacy Policy", "プライバシーポリシー"),
     "settings.privacyURL": ("https://seventh-well.com/notecue/en/privacy/", "https://seventh-well.com/notecue/privacy/"),
     "settings.licenses": ("Licenses", "ライセンス表示"),

@@ -99,5 +99,5 @@ Sample slides are included, so you can try it right away.
 NoteCue reads the speaker notes from a PowerPoint (.pptx) file and shows them in large text.
 No account or hardware is needed. To try it without a file: on the first screen tap "Try the Sample"
 (or Settings > "Open the Sample Slides"). The sample has six slides, including a hidden slide and a slide
-without notes. The app does not collect any data and makes no network requests; the only link is the
-privacy policy, which opens in Safari.
+without notes. The app does not collect any data and makes no network requests; two links in Settings leave
+the app: the privacy policy (Safari) and Write a Review (App Store).

@@ -1362,6 +1362,23 @@
         }
       }
     },
+    "settings.writeReview": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write a Review"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "レビューを書く"
+          }
+        }
+      }
+    },
     "slide.hidden": {
       "extractionState": "manual",
       "localizations": {

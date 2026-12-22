@@ -15,7 +15,7 @@ SITE = "https://seventh-well.com"
 APP_ID = "6848601480"
 STORE = {"ja": f"https://apps.apple.com/jp/app/id{APP_ID}", "en": f"https://apps.apple.com/app/id{APP_ID}"}
 CONTACT = "info@seventh-well.com"
-UPDATED = {"ja": "2026年12月17日", "en": "December 17, 2026"}
+UPDATED = {"ja": "2026年12月22日", "en": "December 22, 2026"}
 
 CSS = """
 :root{color-scheme:light dark;--bg:#fff;--fg:#111;--sub:#5c5c62;--line:#d9d9de;--face:#ededf0}
@@ -239,7 +239,7 @@ PAGES = {
 <li>取り込んだパワポの資料（ノート、題名、スライドの中の画像から作った小さな絵）は、お使いの端末の中だけに保存します。端末の外へは送りません</li>
 <li>アカウントの登録はありません</li>
 <li>広告、利用状況の解析、追跡はありません</li>
-<li>インターネットへの通信は行いません。アプリの中の「プライバシーポリシー」を押したときだけ、このページを Safari で開きます</li>
+<li>インターネットへの通信は行いません。アプリの中の「プライバシーポリシー」を押すとこのページを Safari で、「レビューを書く」を押すと App Store を開きます。評価のお願いは Apple の標準の画面で、評価は Apple に送られます</li>
 <li>資料を一覧から削除すると、端末の中の保存分も消えます。アプリを削除すると、すべて消えます</li>
 </ul>
 <h2>このページについて</h2>
@@ -255,7 +255,7 @@ PAGES = {
 <li>The slides you import (notes, titles, and small pictures made from images on your slides) are stored only on your device. They are never sent off your device</li>
 <li>There is no account or sign-in</li>
 <li>There are no ads, analytics or tracking</li>
-<li>The app makes no network requests. The only exception is the Privacy Policy link in the app, which opens this page in Safari</li>
+<li>The app makes no network requests. The Privacy Policy link opens this page in Safari, and Write a Review opens the App Store. Rating requests use Apple’s standard prompt, and ratings go to Apple</li>
 <li>Deleting slides from the list removes them from your device. Deleting the app removes everything</li>
 </ul>
 <h2>About this page</h2>

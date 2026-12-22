@@ -138,6 +138,8 @@ final class PrompterModel {
     }
 
     func close() {
+        // 自分の資料で、時間を動かして最後まで進めたら「発表を1回終えた」と数える。
+        if !deck.isSample, !timer.isReady, !canGoNext { store.noteFinishedTalk() }
         store.closePrompter()
     }
 }

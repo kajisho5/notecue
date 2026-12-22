@@ -18,16 +18,8 @@ struct SettingsView: View {
                 .foregroundStyle(.primary)
             }
             Section {
-                Link(destination: AppInfo.privacyPolicyURL) {
-                    HStack {
-                        Text(L.privacyPolicy)
-                        Spacer()
-                        Image(systemName: "arrow.up.right")
-                            .foregroundStyle(Color.subText)
-                            .accessibilityHidden(true)
-                    }
-                }
-                .foregroundStyle(.primary)
+                OutsideLink(title: L.writeReview, url: AppInfo.reviewURL)
+                OutsideLink(title: L.privacyPolicy, url: AppInfo.privacyPolicyURL)
                 NavigationLink(L.licenses) {
                     TextPage(title: L.licenses, text: AppInfo.licenseText)
                 }
@@ -38,6 +30,25 @@ struct SettingsView: View {
         }
         .navigationTitle(L.settings)
         .navigationBarTitleDisplayMode(.large)
+    }
+}
+
+/// アプリの外（App Store や Safari）で開く行。
+private struct OutsideLink: View {
+    let title: String
+    let url: URL
+
+    var body: some View {
+        Link(destination: url) {
+            HStack {
+                Text(title)
+                Spacer()
+                Image(systemName: "arrow.up.right")
+                    .foregroundStyle(Color.subText)
+                    .accessibilityHidden(true)
+            }
+        }
+        .foregroundStyle(.primary)
     }
 }
 
@@ -64,6 +75,9 @@ enum AppInfo {
     @MainActor static var privacyPolicyURL: URL {
         URL(string: L.privacyPolicyURL) ?? URL(string: "https://seventh-well.com/notecue/privacy/")!
     }
+
+    /// App Store の「レビューを書く」画面。
+    static let reviewURL = URL(string: "https://apps.apple.com/app/id6848601480?action=write-review")!
 
     static var version: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""

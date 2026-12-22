@@ -251,6 +251,29 @@ final class LibraryStore {
         try? storage.delete(id)
     }
 
+    // MARK: - 評価のお願い
+
+    private var reviewTiming: ReviewTiming {
+        get {
+            UserDefaults.standard.data(forKey: DisplayKeys.reviewTiming)
+                .flatMap { try? JSONDecoder().decode(ReviewTiming.self, from: $0) } ?? ReviewTiming()
+        }
+        set { UserDefaults.standard.set(try? JSONEncoder().encode(newValue), forKey: DisplayKeys.reviewTiming) }
+    }
+
+    func noteFinishedTalk() {
+        guard !DemoMode.isRequested else { return }
+        reviewTiming.talkFinished()
+    }
+
+    /// 一覧に戻って落ち着いたところで、いま頼んでよければ true（頼んだことを記録する）。
+    func takeReviewRequest() -> Bool {
+        guard !DemoMode.isRequested, openDeckID == nil, importing == nil, importError == nil, !isPickerPresented,
+              reviewTiming.shouldAsk(now: Date()) else { return false }
+        reviewTiming.asked(now: Date())
+        return true
+    }
+
     // MARK: - サンプル
 
     /// 一覧にサンプルがあればそれを開き、消してあれば足し直してから開く。
@@ -329,4 +352,6 @@ enum DisplayKeys {
     static let fitToScreen = "fitToScreen"
     /// カンペ表示で開いている資料（設定ではなく、続きから開くための控え）。
     static let openDeck = "openDeckID"
+    /// 評価のお願いを出す時期の控え（端末の中だけ）。
+    static let reviewTiming = "reviewTiming"
 }
