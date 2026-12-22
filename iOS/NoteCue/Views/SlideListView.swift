@@ -40,36 +40,41 @@ struct SlideListView: View {
     private func row(_ slide: Slide) -> some View {
         let isCurrent = slide.id == model.index
         let status = status(slide)
+        let titleColor = slide.isHidden && !isCurrent ? Color.subText : Color.primary
         return Button {
             model.jump(to: slide.id)
             if model.sheet == .slideList { model.sheet = nil }
         } label: {
             HStack(spacing: 12) {
-                if !typeSize.isAccessibilitySize {
-                    SlideThumbnail(url: model.thumbnailURL(for: slide), number: slide.id + 1,
-                                   aspect: model.deck.slideAspect, height: 36)
-                        .opacity(slide.isHidden && !isCurrent ? 0.5 : 1)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    // 番号の列は、いちばん大きい番号の幅にそろえる。
+                    ZStack(alignment: .trailing) {
+                        Text(verbatim: "\(model.count)").hidden()
                         Text(verbatim: "\(slide.id + 1)")
-                            .fontWeight(.bold)
-                            .monospacedDigit()
+                    }
+                    .font(.body.weight(.bold))
+                    .monospacedDigit()
+                    .foregroundStyle(titleColor)
+                    VStack(alignment: .leading, spacing: 2) {
                         if let title = slide.title {
                             Text(title)
-                                .fontWeight(isCurrent ? .bold : .regular)
+                                .font(.body.weight(isCurrent ? .bold : .regular))
+                                .foregroundStyle(titleColor)
                                 .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
                         }
-                    }
-                    .font(.body)
-                    .foregroundStyle(slide.isHidden && !isCurrent ? Color.subText : Color.primary)
-                    if let status {
-                        Text(status)
-                            .font(.footnote.weight(isCurrent ? .bold : .regular))
-                            .foregroundStyle(isCurrent ? Color.primary : Color.subText)
+                        if let status {
+                            Text(status)
+                                .font(.footnote.weight(isCurrent ? .bold : .regular))
+                                .foregroundStyle(isCurrent ? Color.primary : Color.subText)
+                        }
                     }
                 }
                 Spacer(minLength: 0)
+                // 絵は目印なので、あるスライドにだけ出す。
+                if !typeSize.isAccessibilitySize, let url = model.thumbnailURL(for: slide) {
+                    SlideThumbnail(url: url, number: slide.id + 1, aspect: model.deck.slideAspect, height: 40)
+                        .opacity(slide.isHidden && !isCurrent ? 0.5 : 1)
+                }
             }
             .frame(minHeight: 48)
             .contentShape(Rectangle())

@@ -92,7 +92,6 @@ enum L {
     static var nextLabel: String { tr("prompter.nextLabel") }
     static var lastSlide: String { tr("prompter.lastSlide") }
     static var noNotesOnSlide: String { tr("prompter.noNotes") }
-    static var noNotesNoTitle: String { tr("prompter.noNotesNoTitle") }
     static var noNotesShort: String { tr("slide.noNotes") }
     static var moreBelow: String { tr("prompter.moreBelow") }
     static var nowShowing: String { tr("slide.now") }
@@ -147,6 +146,7 @@ enum L {
 
     // MARK: 文字と時間（S-03）
     static var textSize: String { tr("display.textSize") }
+    static var fitToScreen: String { tr("display.fitToScreen") }
     static var sizeGlyph: String { tr("display.sizeGlyph") }
     static var lineSpacing: String { tr("display.lineSpacing") }
     static var spacingNarrow: String { tr("display.spacing.narrow") }

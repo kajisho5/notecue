@@ -314,13 +314,30 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Also follows the text size setting on your %@."
+            "value": "Fit to Screen makes short notes larger, as far as they fit. Text also follows the text size setting on your %@."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ の文字サイズ設定にも合わせます"
+            "value": "「画面に合わせる」は、短いノートを画面に入る範囲で大きくします。%@ の文字サイズ設定にも合わせます。"
+          }
+        }
+      }
+    },
+    "display.fitToScreen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fit to Screen"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面に合わせる"
           }
         }
       }
@@ -1091,23 +1108,6 @@
       }
     },
     "prompter.noNotes": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This slide has no notes.\nOnly the title is shown."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このスライドにノートはありません\n題名だけを表示しています。"
-          }
-        }
-      }
-    },
-    "prompter.noNotesNoTitle": {
       "extractionState": "manual",
       "localizations": {
         "en": {

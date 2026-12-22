@@ -8,6 +8,7 @@ struct DisplaySheet: View {
     @Environment(\.colorScheme) private var colorScheme
     @AppStorage(DisplayKeys.textScaleIndex) private var textScaleIndex = DisplayOptions.defaultTextScaleIndex
     @AppStorage(DisplayKeys.lineSpacingIndex) private var lineSpacingIndex = DisplayOptions.defaultLineSpacingIndex
+    @AppStorage(DisplayKeys.fitToScreen) private var fitToScreen = true
     @AppStorage(DisplayKeys.skipHidden) private var skipHidden = true
     @State private var lastStep = Date.distantPast
     @State private var streak = 0
@@ -35,6 +36,8 @@ struct DisplaySheet: View {
                         }
                         .accessibilityElement(children: .contain)
                     }
+                    Toggle(L.fitToScreen, isOn: $fitToScreen)
+                        .tint(switchTint)
                     rowLayout {
                         Text(L.lineSpacing)
                         Picker(L.lineSpacing, selection: $lineSpacingIndex) {
@@ -79,11 +82,11 @@ struct DisplaySheet: View {
                         @unknown default: break
                         }
                     }
-                    // ダークで白い面にすると白いつまみが見えなくなるので、灰色にする。
                     Toggle(L.skipHiddenSlides, isOn: $skipHidden)
-                        .tint(colorScheme == .dark ? Color(white: 0.56) : Color.primary)
+                        .tint(switchTint)
                 }
             }
+            .contentMargins(.top, 8, for: .scrollContent)
             .navigationTitle(L.textAndTime)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -98,6 +101,11 @@ struct DisplaySheet: View {
         // 後ろの本文が透けて読みにくくならないよう、地を塗る。
         .presentationBackground(Color(.systemGroupedBackground))
         .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+    }
+
+    /// ダークで白い面にすると白いつまみが見えなくなるので、灰色にする。
+    private var switchTint: Color {
+        colorScheme == .dark ? Color(white: 0.56) : Color.primary
     }
 
     /// ふつうは「名前 ─ 操作」を横に並べる。文字が大きいときは縦に積む。

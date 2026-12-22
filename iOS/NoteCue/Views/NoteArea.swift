@@ -33,6 +33,7 @@ private struct NoteText: View {
     /// iPhone の文字サイズ設定（Dynamic Type）に合わせて伸び縮みする基準。
     @ScaledMetric(relativeTo: .title) private var compactBase: CGFloat = 28
     @ScaledMetric(relativeTo: .title) private var wideBase: CGFloat = 44
+    @AppStorage(DisplayKeys.fitToScreen) private var fitToScreen = true
     @State private var hasMoreBelow = false
     @State private var top: Int?
     let slide: Slide
@@ -44,27 +45,40 @@ private struct NoteText: View {
         _top = State(initialValue: top)
     }
 
-    private var fontSize: CGFloat {
+    /// 「文字の大きさ」で選んだ大きさ。「画面に合わせる」のときは、これより小さくはしない。
+    private var chosenSize: CGFloat {
         let index = min(max(textScaleIndex, 0), DisplayOptions.textScales.count - 1)
         return (wide ? wideBase : compactBase) * DisplayOptions.textScales[index]
     }
 
-    private var lineGap: CGFloat {
+    private var lineHeight: CGFloat {
         let index = min(max(lineSpacingIndex, 0), DisplayOptions.lineSpacings.count - 1)
-        // 書体そのものの行の高さ（およそ 1.2 倍）との差を足す。
-        return max(0, fontSize * (DisplayOptions.lineSpacings[index] - 1.2))
+        return DisplayOptions.lineSpacings[index]
     }
 
     var body: some View {
+        GeometryReader { proxy in
+            let size = fitToScreen
+                ? NoteFit.fontSize(for: slide.notes, chosen: chosenSize, lineHeight: lineHeight,
+                                   in: CGSize(width: proxy.size.width, height: proxy.size.height - Self.margins))
+                : chosenSize
+            scroll(fontSize: size)
+        }
+    }
+
+    /// 本文の上と下の余白の合計。
+    private static let margins: CGFloat = 6 + 28
+
+    private func scroll(fontSize: CGFloat) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: fontSize * 0.75) {
+            VStack(alignment: .leading, spacing: fontSize * NoteFit.paragraphGap) {
                 if slide.notes.isEmpty {
-                    emptyNote(slide)
+                    emptyNote
                 } else {
                     ForEach(Array(slide.notes.enumerated()), id: \.offset) { _, paragraph in
                         Text(paragraph.text)
                             .font(.system(size: fontSize, weight: paragraph.isBold ? .bold : .medium))
-                            .lineSpacing(lineGap)
+                            .lineSpacing(NoteFit.lineGap(fontSize: fontSize, lineHeight: lineHeight))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -88,19 +102,13 @@ private struct NoteText: View {
         }
     }
 
-    private func emptyNote(_ slide: Slide) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            if let title = slide.title {
-                Text(title)
-                    .font(.system(size: fontSize, weight: .bold))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityHidden(true)
-            }
-            // 題名もないスライドでは「題名だけを表示」と言わない。
-            Text(slide.title == nil ? L.noNotesNoTitle : L.noNotesOnSlide)
-                .font(.subheadline)
-                .foregroundStyle(Color.subText)
-        }
+    /// 題名は上に出ているので、ここではくり返さない。
+    private var emptyNote: some View {
+        Text(L.noNotesOnSlide)
+            .font(.title2.weight(.medium))
+            .foregroundStyle(Color.subText)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 8)
     }
 
     /// 続きがあるときの目印（下端をぼかし、「続きは下へ」と出す）。

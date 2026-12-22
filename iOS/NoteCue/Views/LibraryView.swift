@@ -36,28 +36,31 @@ struct LibraryView: View {
                 }
                 .sharedBackgroundVisibility(verticalBar ? .hidden : .automatic)
                 .verticalPreferred()
-                ToolbarItem(placement: .topBarTrailing) {
-                    if verticalBar {
-                        Button {
-                            store.isPickerPresented = true
-                        } label: {
-                            BarLabel(title: L.choosePowerPoint, systemImage: "plus", vertical: true,
-                                     prominent: store.importing == nil)
+                // 資料がないときは、真ん中の案内に同じボタンがあるので出さない。
+                if !isEmpty {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        if verticalBar {
+                            Button {
+                                store.isPickerPresented = true
+                            } label: {
+                                BarLabel(title: L.choosePowerPoint, systemImage: "plus", vertical: true,
+                                         prominent: store.importing == nil)
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(store.importing != nil)
+                        } else {
+                            Button {
+                                store.isPickerPresented = true
+                            } label: {
+                                BarLabel(title: L.choosePowerPoint, systemImage: "plus")
+                            }
+                            .buttonStyle(.glassProminent)
+                            .disabled(store.importing != nil)
                         }
-                        .buttonStyle(.plain)
-                        .disabled(store.importing != nil)
-                    } else {
-                        Button {
-                            store.isPickerPresented = true
-                        } label: {
-                            BarLabel(title: L.choosePowerPoint, systemImage: "plus")
-                        }
-                        .buttonStyle(.glassProminent)
-                        .disabled(store.importing != nil)
                     }
+                    .sharedBackgroundVisibility(verticalBar ? .hidden : .automatic)
+                    .verticalPreferred()
                 }
-                .sharedBackgroundVisibility(verticalBar ? .hidden : .automatic)
-                .verticalPreferred()
             }
             .fileImporter(isPresented: $store.isPickerPresented, allowedContentTypes: Self.fileTypes) { result in
                 if case .success(let url) = result { store.enqueue(url) }
@@ -114,9 +117,26 @@ struct LibraryView: View {
         Binding(get: { store.noNotesDeckID != nil }, set: { if !$0 { store.noNotesDeckID = nil } })
     }
 
+    private var isEmpty: Bool { store.decks.isEmpty && store.importing == nil }
+
+    /// 区切り線の始まり。題名の頭にそろえる。
+    private var separatorInset: CGFloat {
+        guard !typeSize.isAccessibilitySize else { return 0 }
+        return (widthClass == .regular ? DeckTile.wideSize : DeckTile.compactSize).width + DeckTile.gap
+    }
+
+    /// 2列の一覧で、いちばん下の段には線を引かない。
+    private func gridDivider(at position: Int) -> some View {
+        let count = store.decks.count + (store.importing == nil ? 0 : 1)
+        return Divider()
+            .overlay(Color.hairline)
+            .padding(.leading, separatorInset)
+            .opacity(position / 2 < (count - 1) / 2 ? 1 : 0)
+    }
+
     @ViewBuilder
     private var content: some View {
-        if store.decks.isEmpty && store.importing == nil {
+        if isEmpty {
             EmptyLibraryView()
         } else if widthClass == .regular {
             ScrollView {
@@ -124,14 +144,14 @@ struct LibraryView: View {
                           alignment: .leading, spacing: 0) {
                     if let importing = store.importing {
                         VStack(spacing: 0) {
-                            ImportingRow(importing: importing)
-                            Divider().overlay(Color.hairline)
+                            ImportingRow(importing: importing, large: true)
+                            gridDivider(at: 0)
                         }
                     }
-                    ForEach(store.decks) { deck in
+                    ForEach(Array(store.decks.enumerated()), id: \.element.id) { index, deck in
                         VStack(spacing: 0) {
                             row(deck)
-                            Divider().overlay(Color.hairline)
+                            gridDivider(at: index + (store.importing == nil ? 0 : 1))
                         }
                     }
                 }
@@ -141,15 +161,19 @@ struct LibraryView: View {
         } else {
             List {
                 if let importing = store.importing {
-                    ImportingRow(importing: importing)
+                    ImportingRow(importing: importing, large: false)
+                        .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] + separatorInset }
                         .listRowSeparatorTint(Color.hairline)
                         .listRowSeparator(.hidden, edges: .top)
+                        .listRowSeparator(store.decks.isEmpty ? .hidden : .visible, edges: .bottom)
                         .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 12))
                 }
                 ForEach(store.decks) { deck in
                     row(deck)
+                        .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] + separatorInset }
                         .listRowSeparatorTint(Color.hairline)
                         .listRowSeparator(.hidden, edges: .top)
+                        .listRowSeparator(deck.id == store.decks.last?.id ? .hidden : .visible, edges: .bottom)
                         .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 8))
                         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                             // 確かめてから消すので、行がすぐ消える動きは付けない。
@@ -188,9 +212,9 @@ struct DeckRow: View {
     var body: some View {
         HStack(spacing: 4) {
             Button(action: open) {
-                HStack(spacing: 14) {
+                HStack(spacing: DeckTile.gap) {
                     if !typeSize.isAccessibilitySize {
-                        SlideThumbnail(url: thumbnail, number: 1, aspect: deck.slideAspect, height: large ? 56 : 45)
+                        DeckTile(url: thumbnail, title: deck.title, size: large ? DeckTile.wideSize : DeckTile.compactSize)
                     }
                     VStack(alignment: .leading, spacing: 4) {
                         Text(deck.title)
@@ -215,6 +239,8 @@ struct DeckRow: View {
             } label: {
                 Image(systemName: "ellipsis")
                     .font(.headline)
+                    // 枠の大きさが決まっているので、記号の拡大はここまでにする（画面の端に寄りすぎるのを防ぐ）。
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
@@ -236,15 +262,17 @@ struct DeckRow: View {
 struct ImportingRow: View {
     @Environment(LibraryStore.self) private var store
     let importing: LibraryStore.Importing
+    let large: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: 14) {
+        let tile = large ? DeckTile.wideSize : DeckTile.compactSize
+        HStack(spacing: DeckTile.gap) {
             if !typeSize.isAccessibilitySize {
                 // まだ絵がないので、空の枠だけ出す。
                 RoundedRectangle(cornerRadius: 6, style: .continuous)
                     .fill(Color.buttonFace)
-                    .frame(width: 80, height: 45)
+                    .frame(width: tile.width, height: tile.height)
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 6) {

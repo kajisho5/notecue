@@ -57,6 +57,30 @@ final class FlowTests: XCTestCase {
         shoot("flow-list-over-display")
     }
 
+    /// 「画面に合わせる」を切ると、短いノートの文字が小さくなる。最後に元へ戻す。
+    func testFitToScreen() {
+        let app = launch(["-demo", "-demoScreen", "prompter"])
+        XCTAssertTrue(isAt(app, 7, timeout: 15))
+        let first = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "ここで価格を発表")).firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        shoot("flow-fit-on")
+        let fitted = first.frame.height
+        func flip() {
+            button(app, "文字と時間").tap()
+            let toggle = app.switches["画面に合わせる"].firstMatch
+            XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+            // 行の右端のつまみを押す。
+            toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+            app.navigationBars["文字と時間"].buttons.firstMatch.tap()
+            Thread.sleep(forTimeInterval: 1)
+        }
+        flip()
+        shoot("flow-fit-off")
+        XCTAssertLessThan(first.frame.height, fitted, "切ると、選んだ大きさに戻る")
+        flip()
+        XCTAssertEqual(first.frame.height, fitted, accuracy: 1)
+    }
+
     /// 向きを変えても、読んでいた段落のまま。
     func testKeepsReadingPositionAcrossRotation() {
         XCUIDevice.shared.orientation = .portrait
@@ -76,6 +100,15 @@ final class FlowTests: XCTestCase {
         shoot("flow-rotate-2")
         XCTAssertFalse(before, "払ったあとは最初の段落が見えない")
         XCTAssertFalse(first.exists && first.isHittable, "向きを変えても最初の段落に戻らない")
+    }
+
+    /// ホーム画面のアイコンを写真に残す（見た目は人が確かめる）。
+    func testHomeScreenIcon() {
+        let app = launch(["-demo", "-demoScreen", "library"])
+        XCTAssertTrue(app.staticTexts["資料"].waitForExistence(timeout: 15))
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 2)
+        shoot("flow-home-icon")
     }
 
     /// サンプルを取り込んで開き、アプリが終わっても次は続きから開く。

@@ -326,6 +326,7 @@ enum DisplayKeys {
     static let textScaleIndex = "textScaleIndex"
     static let lineSpacingIndex = "lineSpacingIndex"
     static let skipHidden = "skipHidden"
+    static let fitToScreen = "fitToScreen"
     /// カンペ表示で開いている資料（設定ではなく、続きから開くための控え）。
     static let openDeck = "openDeckID"
 }

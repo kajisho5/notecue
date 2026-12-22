@@ -55,6 +55,42 @@ enum ThumbnailCache {
     }
 }
 
+/// 資料の一覧の目印。最初のスライドの絵か、なければ題名の頭の1文字を出す。飾りなので読み上げない。
+struct DeckTile: View {
+    let url: URL?
+    let title: String
+    let size: CGSize
+
+    /// 一覧の行の区切り線を題名の頭にそろえるため、大きさは資料の縦横比によらず同じにする。
+    static let compactSize = CGSize(width: 80, height: 45)
+    static let wideSize = CGSize(width: 100, height: 56)
+    static let gap: CGFloat = 14
+
+    private var initial: String {
+        (title.first { $0.isLetter || $0.isNumber } ?? title.first).map { String($0).uppercased() } ?? ""
+    }
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .fill(Color.buttonFace)
+            if let url, let image = ThumbnailCache.image(at: url) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .padding(3)
+            } else {
+                Text(verbatim: initial)
+                    .font(.system(size: size.height * 0.45, weight: .bold))
+                    .foregroundStyle(Color.subText)
+            }
+        }
+        .frame(width: size.width, height: size.height)
+        .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(Color.hairline, lineWidth: 1))
+        .accessibilityHidden(true)
+    }
+}
+
 /// スライドの小さな絵。飾りなので読み上げない。絵がなければ番号を出す。
 struct SlideThumbnail: View {
     let url: URL?

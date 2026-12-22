@@ -22,7 +22,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "docs", "appstore", "creative")
-ICON = os.path.join(ROOT, "design", "icon", "icon-B.png")
+ICON = os.path.join(ROOT, "design", "icon", "icon.png")
 FONT_JA = ("/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc", 0)
 FONT_EN = ("/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf", 0)
 FPS = 30
@@ -95,7 +95,7 @@ class Maker:
             side.putalpha(side.getchannel("A").point(lambda a: round(a * 0.26)))
             self.sides.append((side, x))
         icon_size = round(lay["brand"] * 1.5)
-        self.icon = rounded(Image.open(ICON).convert("RGB").resize((icon_size, icon_size), Image.LANCZOS), round(icon_size * 0.225))
+        self.icon = Image.open(ICON).convert("RGBA").resize((icon_size, icon_size), Image.LANCZOS)  # 角は切り抜き済み
 
     def frame(self, index, appear=1.0):
         """index 番目の場面。appear は 0→1 で現れる度合い（1 が止まった絵）。"""

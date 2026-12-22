@@ -22,6 +22,7 @@ targets:
     platform: iOS
     sources:
       - path: NoteCue
+      # 重ね合わせ形式のアイコン（Icon Composer の .icon）。作り方は design/icon/make.sh。
     dependencies:
       - package: NoteCueCore
     info:

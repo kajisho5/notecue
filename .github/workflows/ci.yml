@@ -62,6 +62,12 @@ jobs:
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/build.log" | grep -E "error|warning: |BUILD|Compiling" | grep -v "^$" | tail -150
       - name: プライバシーの申告ファイルが入っているか
         run: test -f "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/NoteCue.app/PrivacyInfo.xcprivacy"
+      - name: アイコンが入っているか
+        run: |
+          set -euo pipefail
+          APP="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/NoteCue.app"
+          plutil -extract CFBundleIcons.CFBundlePrimaryIcon.CFBundleIconName raw "$APP/Info.plist"
+          xcrun assetutil --info "$APP/Assets.car" | grep -m 5 AppIcon
       # 動きの確認を先に行う（失敗したら撮影の結果を待たずに分かる）。
       - name: 操作の流れ（iPhone）
         if: ${{ !cancelled() && matrix.runner == 'macos-26' }}
