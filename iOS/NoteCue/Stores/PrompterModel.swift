@@ -12,8 +12,15 @@ final class PrompterModel {
     /// めくった向き（切り替えの動きに使う）。
     private(set) var movedForward = true
 
-    var isDisplaySheetPresented = false
-    var isSlideListPresented = false
+    /// 開いているシート。同時に出せるのは1つなので、1つの値で持つ。
+    enum Sheet: String, Identifiable {
+        case slideList, display
+        var id: String { rawValue }
+    }
+
+    var sheet: Sheet?
+    /// 本文のいちばん上に見えている段落。向きを変えたり iPhone Duo を開閉したりしても、同じ所から読めるようにする。
+    @ObservationIgnored var topParagraph: Int?
     /// 広い画面で、左の列にスライド一覧が出ている。
     var showsListColumn = false
 
@@ -37,8 +44,8 @@ final class PrompterModel {
         }
         if let elapsed { timer.start(now: Date() - elapsed) }
         switch store.demoScreen {
-        case "list": isSlideListPresented = true
-        case "display": isDisplaySheetPresented = true
+        case "list": sheet = .slideList
+        case "display": sheet = .display
         default: break
         }
     }
@@ -60,10 +67,11 @@ final class PrompterModel {
     }
 
     func goNext() {
-        // 「開始」を押し忘れても、最初の「次へ」で時間が動き出す。
-        if timer.isReady { timer.start(now: Date()) }
         movedForward = true
-        if navigator.goNext() { savePosition() }
+        guard navigator.goNext() else { return }
+        // 「開始」を押し忘れても、最初の「次へ」で時間が動き出す。最後のスライドで押しただけでは動かさない。
+        if timer.isReady { timer.start(now: Date()) }
+        savePosition()
     }
 
     func goPrevious() {
@@ -78,13 +86,17 @@ final class PrompterModel {
     }
 
     private func savePosition() {
+        topParagraph = nil
         deck.lastSlideIndex = navigator.index
         store.update(deck)
     }
 
     // MARK: - 時間
 
-    func startTimer() { timer.start(now: Date()) }
+    func startTimer() {
+        timer.start(now: Date())
+        store.noteUse()
+    }
     func pauseTimer() { timer.pause(now: Date()) }
     func resumeTimer() { timer.resume(now: Date()) }
     func resetTimer() { timer.reset() }
@@ -98,6 +110,11 @@ final class PrompterModel {
             timer.target = deck.targetSeconds
             store.update(deck)
         }
+    }
+
+    /// Esc。シートが開いていれば、まずシートだけを閉じる。
+    func escape() {
+        if sheet != nil { sheet = nil } else { close() }
     }
 
     func close() {

@@ -15,7 +15,7 @@ HOWTO_EN = """1. In PowerPoint, write what you want to say in the Notes pane und
 
 2. In NoteCue, tap Choose PowerPoint File and pick the .pptx file. You can also share a file to NoteCue from another app.
 
-3. Your notes appear in large text. Tap Next, swipe left, or press the right arrow or space bar on a keyboard or clicker to move on.
+3. Your notes appear in large text. Tap Next, swipe left, or press the right arrow or space bar on a keyboard, or the forward button on a clicker, to move on.
 
 4. Tap Text & Time to change the text size and line spacing, and to set a talk time. The timer starts when you tap Start, or the first time you tap Next.
 
@@ -29,7 +29,7 @@ HOWTO_JA = """1. パワポで、スライドの下の「ノート」の欄に、
 
 2. NoteCue で「パワポを選ぶ」を押し、.pptx のファイルを選びます。ほかのアプリの共有メニューから NoteCue に送ることもできます。
 
-3. ノートが大きな文字で出ます。「次へ」を押すか、左へ払うか、キーボードやクリッカーの右矢印キー・スペースキーを押すと、次に進みます。
+3. ノートが大きな文字で出ます。「次へ」を押すか、左へ払うか、キーボードの右矢印キー・スペースキーか、クリッカーの「進む」ボタンを押すと、次に進みます。
 
 4. 「文字と時間」で、文字の大きさと行の間隔を変えたり、持ち時間を入れたりできます。時間は「開始」を押すと動きます。押し忘れても、最初に「次へ」を押したときに動きます。
 

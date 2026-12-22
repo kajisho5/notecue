@@ -1232,13 +1232,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "1. In PowerPoint, write what you want to say in the Notes pane under each slide.\n\n2. In NoteCue, tap Choose PowerPoint File and pick the .pptx file. You can also share a file to NoteCue from another app.\n\n3. Your notes appear in large text. Tap Next, swipe left, or press the right arrow or space bar on a keyboard or clicker to move on.\n\n4. Tap Text & Time to change the text size and line spacing, and to set a talk time. The timer starts when you tap Start, or the first time you tap Next.\n\n5. Under two minutes the timer turns orange. When you run over, it turns red.\n\nNoteCue does not change your PowerPoint file, and does not control the slides on your computer. Turn the pages on this device yourself as you talk.\n\nThe small picture next to the slide number is only a marker. It shows the largest picture on the slide, or the slide number."
+            "value": "1. In PowerPoint, write what you want to say in the Notes pane under each slide.\n\n2. In NoteCue, tap Choose PowerPoint File and pick the .pptx file. You can also share a file to NoteCue from another app.\n\n3. Your notes appear in large text. Tap Next, swipe left, or press the right arrow or space bar on a keyboard, or the forward button on a clicker, to move on.\n\n4. Tap Text & Time to change the text size and line spacing, and to set a talk time. The timer starts when you tap Start, or the first time you tap Next.\n\n5. Under two minutes the timer turns orange. When you run over, it turns red.\n\nNoteCue does not change your PowerPoint file, and does not control the slides on your computer. Turn the pages on this device yourself as you talk.\n\nThe small picture next to the slide number is only a marker. It shows the largest picture on the slide, or the slide number."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "1. パワポで、スライドの下の「ノート」の欄に、話すことを書いておきます。\n\n2. NoteCue で「パワポを選ぶ」を押し、.pptx のファイルを選びます。ほかのアプリの共有メニューから NoteCue に送ることもできます。\n\n3. ノートが大きな文字で出ます。「次へ」を押すか、左へ払うか、キーボードやクリッカーの右矢印キー・スペースキーを押すと、次に進みます。\n\n4. 「文字と時間」で、文字の大きさと行の間隔を変えたり、持ち時間を入れたりできます。時間は「開始」を押すと動きます。押し忘れても、最初に「次へ」を押したときに動きます。\n\n5. 残り2分を切ると時間がオレンジに、過ぎると赤に変わります。\n\nNoteCue は、パワポのファイルを書き換えません。パソコン側のスライドも動かしません。話しながら、この端末を自分の手でめくってください。\n\n番号の横の小さな絵は、目印です。スライドの中のいちばん大きい画像か、スライドの番号を出します。"
+            "value": "1. パワポで、スライドの下の「ノート」の欄に、話すことを書いておきます。\n\n2. NoteCue で「パワポを選ぶ」を押し、.pptx のファイルを選びます。ほかのアプリの共有メニューから NoteCue に送ることもできます。\n\n3. ノートが大きな文字で出ます。「次へ」を押すか、左へ払うか、キーボードの右矢印キー・スペースキーか、クリッカーの「進む」ボタンを押すと、次に進みます。\n\n4. 「文字と時間」で、文字の大きさと行の間隔を変えたり、持ち時間を入れたりできます。時間は「開始」を押すと動きます。押し忘れても、最初に「次へ」を押したときに動きます。\n\n5. 残り2分を切ると時間がオレンジに、過ぎると赤に変わります。\n\nNoteCue は、パワポのファイルを書き換えません。パソコン側のスライドも動かしません。話しながら、この端末を自分の手でめくってください。\n\n番号の横の小さな絵は、目印です。スライドの中のいちばん大きい画像か、スライドの番号を出します。"
           }
         }
       }

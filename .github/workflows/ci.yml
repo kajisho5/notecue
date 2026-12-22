@@ -60,6 +60,15 @@ jobs:
           xcodebuild build-for-testing -project iOS/NoteCue.xcodeproj -scheme NoteCue \
             -destination "generic/platform=iOS Simulator" -derivedDataPath "$RUNNER_TEMP/dd" \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/build.log" | grep -E "error|warning: |BUILD|Compiling" | grep -v "^$" | tail -150
+      - name: プライバシーの申告ファイルが入っているか
+        run: test -f "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/NoteCue.app/PrivacyInfo.xcprivacy"
+      # 動きの確認を先に行う（失敗したら撮影の結果を待たずに分かる）。
+      - name: 操作の流れ（iPhone）
+        if: ${{ !cancelled() && matrix.runner == 'macos-26' }}
+        run: iOS/tools/ci_screens.sh 'iPhone 1[678] Pro' flow-iphone dark ja large FlowTests
+      - name: 操作の流れ（iPad）
+        if: ${{ !cancelled() && matrix.runner == 'macos-26' }}
+        run: iOS/tools/ci_screens.sh 'iPad Pro 13-inch.*' flow-ipad light ja large FlowTests
       # iPhone Duo を最初に撮る（xcode-27 は遅く、時間切れになると後ろの分が残らないため）。
       - name: iPhone Duo（ライト）
         run: iOS/tools/ci_screens.sh 'iPhone Duo' duo-light light ja

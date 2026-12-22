@@ -5,13 +5,44 @@ import NoteCueCore
 struct NoteArea: View {
     @Environment(PrompterModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let wide: Bool
+
+    var body: some View {
+        let slide = model.current
+        NoteText(slide: slide, wide: wide, top: model.topParagraph)
+            .id(slide.id)
+            .transition(reduceMotion ? .identity : .push(from: model.movedForward ? .trailing : .leading))
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: slide.id)
+            .clipped()
+            // 左へ払うと「次へ」、右へ払うと「前へ」。縦に払うと本文が動く。
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 30).onEnded { value in
+                    let dx = value.translation.width, dy = value.translation.height
+                    guard abs(dx) > 60, abs(dx) > abs(dy) * 2 else { return }
+                    if dx < 0 { model.goNext() } else { model.goPrevious() }
+                }
+            )
+    }
+}
+
+/// スライド1枚ぶんの本文。「続きは下へ」の目印と読んでいる位置は、スライドごとに持つ（前のスライドの分を引きずらない）。
+private struct NoteText: View {
+    @Environment(PrompterModel.self) private var model
     @AppStorage(DisplayKeys.textScaleIndex) private var textScaleIndex = DisplayOptions.defaultTextScaleIndex
     @AppStorage(DisplayKeys.lineSpacingIndex) private var lineSpacingIndex = DisplayOptions.defaultLineSpacingIndex
     /// iPhone の文字サイズ設定（Dynamic Type）に合わせて伸び縮みする基準。
     @ScaledMetric(relativeTo: .title) private var compactBase: CGFloat = 28
     @ScaledMetric(relativeTo: .title) private var wideBase: CGFloat = 44
     @State private var hasMoreBelow = false
+    @State private var top: Int?
+    let slide: Slide
     let wide: Bool
+
+    init(slide: Slide, wide: Bool, top: Int?) {
+        self.slide = slide
+        self.wide = wide
+        _top = State(initialValue: top)
+    }
 
     private var fontSize: CGFloat {
         let index = min(max(textScaleIndex, 0), DisplayOptions.textScales.count - 1)
@@ -25,7 +56,6 @@ struct NoteArea: View {
     }
 
     var body: some View {
-        let slide = model.current
         ScrollView {
             VStack(alignment: .leading, spacing: fontSize * 0.75) {
                 if slide.notes.isEmpty {
@@ -39,12 +69,15 @@ struct NoteArea: View {
                     }
                 }
             }
+            .scrollTargetLayout()
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 6)
             .padding(.bottom, 28)
         }
-        .id(slide.id)
-        .transition(reduceMotion ? .identity : .push(from: model.movedForward ? .trailing : .leading))
+        .scrollPosition(id: $top, anchor: .top)
+        .onChange(of: top) { _, newValue in
+            if slide.id == model.index { model.topParagraph = newValue == 0 ? nil : newValue }
+        }
         .onScrollGeometryChange(for: Bool.self) { geometry in
             geometry.contentSize.height - geometry.contentOffset.y - geometry.containerSize.height > 12
         } action: { _, newValue in
@@ -53,16 +86,6 @@ struct NoteArea: View {
         .overlay(alignment: .bottom) {
             if hasMoreBelow { moreBelow }
         }
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: slide.id)
-        .clipped()
-        // 左へ払うと「次へ」、右へ払うと「前へ」。縦に払うと本文が動く。
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 30).onEnded { value in
-                let dx = value.translation.width, dy = value.translation.height
-                guard abs(dx) > 60, abs(dx) > abs(dy) * 2 else { return }
-                if dx < 0 { model.goNext() } else { model.goPrevious() }
-            }
-        )
     }
 
     private func emptyNote(_ slide: Slide) -> some View {

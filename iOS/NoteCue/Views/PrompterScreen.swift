@@ -27,14 +27,16 @@ struct PrompterScreen: View {
             if model == nil {
                 let created = PrompterModel(deck: deck, store: store, skipHidden: skipHidden)
                 model = created
-                store.activePrompter = created
             }
+            store.activePrompter = model
             // カンペ表示中は自動ロックを止める。
             UIApplication.shared.isIdleTimerDisabled = true
         }
         .onDisappear {
+            // 別のカンペ表示に入れ替わったときは、そちらの分を消さない。
+            guard store.activePrompter === model else { return }
+            store.activePrompter = nil
             UIApplication.shared.isIdleTimerDisabled = false
-            if let model, store.activePrompter === model { store.activePrompter = nil }
         }
         .onChange(of: skipHidden) { _, newValue in
             model?.skipHidden = newValue
@@ -43,7 +45,6 @@ struct PrompterScreen: View {
 
     @ViewBuilder
     private func layout(_ model: PrompterModel) -> some View {
-        @Bindable var model = model
         let wide = widthClass == .regular && heightClass == .regular
         Group {
             if wide {
@@ -67,25 +68,12 @@ struct PrompterScreen: View {
                 NavigationStack {
                     VerticalBarReader { PrompterPage(wide: false, verticalBar: $0) }
                 }
-                .sheet(isPresented: $model.isSlideListPresented) {
-                    NavigationStack {
-                        SlideListView(showsCurrent: true)
-                            .navigationTitle(L.slideList)
-                            .navigationBarTitleDisplayMode(.inline)
-                            .toolbar {
-                                ToolbarItem(placement: .cancellationAction) {
-                                    CloseButton { model.isSlideListPresented = false }
-                                }
-                            }
-                    }
-                    .environment(model)
-                }
             }
         }
         .onAppear { model.showsListColumn = wide }
         .onChange(of: wide) { _, newValue in
             model.showsListColumn = newValue
-            if newValue { model.isSlideListPresented = false }
+            if newValue, model.sheet == .slideList { model.sheet = nil }
         }
     }
 }
@@ -139,7 +127,7 @@ struct PrompterPage: View {
                 // 縦の列があるときは「一覧」も列に入れて、本文の場所を広く取る。
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        model.isSlideListPresented = true
+                        model.sheet = .slideList
                     } label: {
                         BarLabel(title: L.list, systemImage: "list.bullet", vertical: true)
                     }
@@ -150,7 +138,7 @@ struct PrompterPage: View {
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
-                    model.isDisplaySheetPresented = true
+                    model.sheet = .display
                 } label: {
                     BarLabel(title: L.textAndTime, systemImage: "textformat.size", vertical: verticalBar)
                 }
@@ -165,16 +153,41 @@ struct PrompterPage: View {
             .verticalPreferred()
         }
         // バーのボタンに付けると、広い画面でボタンが「…」に畳まれて開かないことがあったので、画面の側に付ける。
-        .sheet(isPresented: $model.isDisplaySheetPresented) {
-            DisplaySheet()
-                .environment(model)
+        // 「文字と時間」を出したまま後ろの「一覧」を押せるので、シートは1か所にまとめて入れ替える。
+        .sheet(item: $model.sheet) { sheet in
+            Group {
+                switch sheet {
+                case .display: DisplaySheet()
+                case .slideList: slideListSheet
+                }
+            }
+            .environment(model)
         }
         .background {
-            // 外付けのキーボード・クリッカーのスペースキーでも「次へ」。
-            Button("") { model.goNext() }
-                .keyboardShortcut(.space, modifiers: [])
-                .opacity(0)
-                .accessibilityHidden(true)
+            // 外付けのキーボードのスペースキーと、クリッカーが送る Page Down / Page Up でもめくれるようにする。
+            Group {
+                Button("") { model.goNext() }
+                    .keyboardShortcut(.space, modifiers: [])
+                Button("") { model.goNext() }
+                    .keyboardShortcut(.pageDown, modifiers: [])
+                Button("") { model.goPrevious() }
+                    .keyboardShortcut(.pageUp, modifiers: [])
+            }
+            .opacity(0)
+            .accessibilityHidden(true)
+        }
+    }
+
+    private var slideListSheet: some View {
+        NavigationStack {
+            SlideListView(showsCurrent: true)
+                .navigationTitle(L.slideList)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        CloseButton { model.sheet = nil }
+                    }
+                }
         }
     }
 
@@ -314,7 +327,7 @@ struct SlideBadge: View {
     private var listButton: some View {
         if showsListButton {
             Button {
-                model.isSlideListPresented = true
+                model.sheet = .slideList
             } label: {
                 Label(L.list, systemImage: "list.bullet")
                     .font(.subheadline.weight(.semibold))

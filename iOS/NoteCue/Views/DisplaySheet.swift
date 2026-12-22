@@ -88,7 +88,7 @@ struct DisplaySheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    CloseButton { model.isDisplaySheetPresented = false }
+                    CloseButton { model.sheet = nil }
                 }
             }
         }

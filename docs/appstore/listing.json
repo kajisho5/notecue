@@ -11,7 +11,7 @@
     "platform": "IOS"
   },
   "version": {
-    "versionString": "1.0.0",
+    "versionString": "1.0.1",
     "build": "4",
     "releaseType": "MANUAL",
     "copyright": "2026 SEVENTHWELL"
@@ -106,7 +106,8 @@
       "keywords": "teleprompter,speaker notes,powerpoint,pptx,presentation,speech,cue,prompter,slides,talk,lecture",
       "promotionalText": "Pick a PowerPoint (.pptx) file and read your speaker notes in large text. Leave it on the lectern and glance down as you talk. A timer shows how long you have left.",
       "supportUrl": "https://seventh-well.com/notecue/en/support/",
-      "marketingUrl": "https://seventh-well.com/notecue/en/"
+      "marketingUrl": "https://seventh-well.com/notecue/en/",
+      "whatsNew": "• Turn pages with the forward and back buttons on a clicker (Page Down / Page Up)\n• If the app is closed, it reopens the slides you were reading\n• Your place in the notes is kept when you rotate the device\n• Open the slide list while Text & Time is showing\n• Small fixes"
     },
     "ja": {
       "name": "NoteCue",
@@ -116,7 +117,8 @@
       "keywords": "カンペ,プロンプター,発表者ノート,パワポ,プレゼン,スピーチ,pptx,PowerPoint",
       "promotionalText": "パワポ（.pptx）を選ぶだけ。発表者ノートが大きな文字で出ます。演台に置いて、話しながら目を落とすだけ。残り時間も色と文字で知らせます。",
       "supportUrl": "https://seventh-well.com/notecue/support/",
-      "marketingUrl": "https://seventh-well.com/notecue/"
+      "marketingUrl": "https://seventh-well.com/notecue/",
+      "whatsNew": "・クリッカーの「進む」「戻る」（Page Down／Page Up）でめくれるようになりました\n・アプリが閉じられても、開いていた資料の続きから始まります\n・向きを変えても、読んでいた段落のまま表示します\n・「文字と時間」を出したまま「一覧」を開けるようにしました\n・細かな不具合を直しました"
     }
   },
   "screenshots": {

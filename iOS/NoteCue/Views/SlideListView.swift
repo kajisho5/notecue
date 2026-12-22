@@ -42,7 +42,7 @@ struct SlideListView: View {
         let status = status(slide)
         return Button {
             model.jump(to: slide.id)
-            model.isSlideListPresented = false
+            if model.sheet == .slideList { model.sheet = nil }
         } label: {
             HStack(spacing: 12) {
                 if !typeSize.isAccessibilitySize {

@@ -17,7 +17,11 @@ final class LibraryStore {
     /// 取り込み中の1件。
     var importing: Importing?
     /// カンペ表示で開いている資料。nil なら一覧。
-    var openDeckID: UUID?
+    var openDeckID: UUID? {
+        didSet { rememberOpenDeck() }
+    }
+    /// 前回の続きとして起動時に開いた資料。操作を始めるまでの間だけ入っている。
+    @ObservationIgnored private var restoredDeckID: UUID?
     /// 取り込みのエラー（一覧でアラートにする）。
     var importError: ImportError?
     /// ノートが1つもない資料を取り込んだ直後の知らせ。
@@ -33,6 +37,7 @@ final class LibraryStore {
     let storage: DeckStorage
     private var queue: [(url: URL, name: String)] = []
     private var task: Task<Void, Never>?
+    private var isOpeningSample = false
     private let inbox: URL
 
     init(root: URL? = nil) {
@@ -45,6 +50,35 @@ final class LibraryStore {
         storage.removeIncomplete()
         decks = storage.loadAll()
         sort()
+        restoreOpenDeck()
+    }
+
+    // MARK: - 続きから開く
+
+    /// 裏にいる間に iOS がアプリを終わらせても、次に開いたときに同じ資料の同じスライドに戻す。
+    private func restoreOpenDeck() {
+        guard !DemoMode.isRequested,
+              let text = UserDefaults.standard.string(forKey: DisplayKeys.openDeck),
+              let id = UUID(uuidString: text), deck(id) != nil else { return }
+        restoredDeckID = id
+        openDeckID = id
+    }
+
+    private func rememberOpenDeck() {
+        guard !DemoMode.isRequested else { return }
+        UserDefaults.standard.set(openDeckID?.uuidString, forKey: DisplayKeys.openDeck)
+    }
+
+    /// カンペ表示で操作を始めた。ここからは、ファイルが届いても閉じない。
+    func noteUse() {
+        restoredDeckID = nil
+    }
+
+    /// ほかのアプリの「NoteCue で開く」。起動時に前回の続きを開いただけなら、それを閉じて届いた資料を優先する。
+    func openFromOutside(_ url: URL) {
+        if let restoredDeckID, restoredDeckID == openDeckID { closePrompter() }
+        restoredDeckID = nil
+        enqueue(url)
     }
 
     func deck(_ id: UUID?) -> Deck? {
@@ -199,6 +233,7 @@ final class LibraryStore {
 
     /// 位置や持ち時間の変更を保存する。並びは一覧に戻ったときに直す。
     func update(_ deck: Deck) {
+        noteUse()
         guard let index = decks.firstIndex(where: { $0.id == deck.id }) else { return }
         decks[index] = deck
         try? storage.save(deck)
@@ -224,17 +259,24 @@ final class LibraryStore {
             open(sample.id)
             return
         }
+        // 続けて2回押しても、サンプルを2つ作らない。
+        guard !isOpeningSample else { return }
         let language = Bundle.main.preferredLocalizations.first ?? "en"
         let file = language.hasPrefix("ja") ? "Sample-ja" : "Sample-en"
         guard let url = Bundle.main.url(forResource: file, withExtension: "pptx") else { return }
         let id = UUID()
         let storage = storage
         let title = L.sampleDeckTitle
+        isOpeningSample = true
         Task {
+            defer { isOpeningSample = false }
             let result = await Task.detached {
                 await LibraryStore.importDeck(url: url, name: title, id: id, storage: storage) { _, _ in }
             }.value
-            guard case .success(var deck) = result else { return }
+            guard case .success(var deck) = result else {
+                if case .failure(let error) = result { report(error) }
+                return
+            }
             deck.isSample = true
             try? storage.save(deck)
             decks.append(deck)
@@ -284,4 +326,6 @@ enum DisplayKeys {
     static let textScaleIndex = "textScaleIndex"
     static let lineSpacingIndex = "lineSpacingIndex"
     static let skipHidden = "skipHidden"
+    /// カンペ表示で開いている資料（設定ではなく、続きから開くための控え）。
+    static let openDeck = "openDeckID"
 }

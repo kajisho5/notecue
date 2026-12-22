@@ -21,7 +21,7 @@ struct RootView: View {
         .animation(.easeInOut(duration: 0.2), value: store.openDeckID)
         .tint(.primary)
         .onOpenURL { url in
-            store.enqueue(url)
+            store.openFromOutside(url)
         }
         .task {
             DemoMode.applyIfRequested(store: store)

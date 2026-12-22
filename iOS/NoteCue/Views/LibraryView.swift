@@ -12,10 +12,7 @@ struct LibraryView: View {
     @State private var deckToRename: Deck?
     @State private var newName = ""
 
-    private static let fileTypes: [UTType] = [
-        UTType("org.openxmlformats.presentationml.presentation"),
-        UTType("com.microsoft.powerpoint.ppt"),
-    ].compactMap { $0 }
+    private static let fileTypes: [UTType] = [DroppedFile.pptx, DroppedFile.ppt]
 
     var body: some View {
         VerticalBarReader { verticalBar in
@@ -65,9 +62,12 @@ struct LibraryView: View {
             .fileImporter(isPresented: $store.isPickerPresented, allowedContentTypes: Self.fileTypes) { result in
                 if case .success(let url) = result { store.enqueue(url) }
             }
-            .dropDestination(for: URL.self) { urls, _ in
-                let files = urls.filter(\.isFileURL)
-                for file in files { store.enqueue(file) }
+            .dropDestination(for: DroppedFile.self) { dropped, _ in
+                let files = dropped.filter(\.url.isFileURL)
+                for file in files {
+                    store.enqueue(file.url)
+                    file.removeCopy()
+                }
                 return !files.isEmpty
             }
             .alert(L.cannotOpenTitle, isPresented: errorBinding, presenting: store.importError) { _ in
