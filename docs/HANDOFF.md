@@ -24,6 +24,11 @@
 - ドラッグ＆ドロップは、ファイルの場所だけでなく中身で届いた場合も受ける
 - プライバシーの申告ファイル（`PrivacyInfo.xcprivacy`、UserDefaults の理由 CA92.1）を入れた
 - 動きのテスト `FlowTests` を足した
+- 検索からの見つけやすさ（持ち主が 2026-12-22 に「全部やって」）
+  - App Store の名前を「NoteCue：発表者ノートのカンペ」「NoteCue: Speaker Notes」に。ホーム画面の名前は NoteCue のまま。サブタイトルとキーワードも変えた（`listing.json`。1.0.1 で出る）
+  - キーワードは100バイトまで（日本語は1文字3バイト）、1語は3文字以上、名前・サブタイトルと同じ言葉は入れない、ほかのアプリの名前（PowerPoint など）は入れられない（Apple の Platform version information）
+  - 公式ページに App Store へのボタン、画面、使い方の手順、Smart App Banner、共有用の画像、構造化データ、`/notecue/sitemap.xml` を足した。画面と共有用の画像は `docs/appstore/` から作るので、画像を作り直したら `python3 site/build.py` も動かす
+  - 直す前の順位（2026-12-22、iTunes の検索）：日本「発表者ノート」8位/8件、「パワポ カンペ」4位/4件、「パワポ ノート」19位、「カンペ」「プロンプター」「プレゼン」は圏外
 - デザインの見直し（持ち主が 2026-12-22 に「おすすめで」。見本は `design/review-1.0.1/`）
   - アイコンを A案「めくるカード」に変えた。`.icon` 形式。元は `design/icon/icon.spec.json` と `src/`、作り直しは `design/icon/make.sh <fresnel の場所>`
   - 資料の一覧：絵がなければ題名の頭の1文字。区切り線は題名の頭から、最後の線はなし。資料がないときは右上の「パワポを選ぶ」を出さない

@@ -31,7 +31,7 @@ FADE = 0.45   # 場面の切り替え（秒）
 
 # (材料の画面, 見た目, 日本語の見出し, 英語の見出し)
 SCENES = [
-    ("S-02", "light", "ノートを、\n大きく。", "Your notes.\nBig."),
+    ("S-02", "light", "パワポのノートを、\n大きく。", "PowerPoint\nnotes. Big."),
     ("S-01", "light", "パワポを\n選ぶだけ。", "Just pick your\nPowerPoint."),
     ("S-02-warn", "light", "残り時間が、\nひと目で。", "Time left,\nat a glance."),
     ("S-05", "light", "どのスライド\nへも、すぐ。", "Jump to\nany slide."),

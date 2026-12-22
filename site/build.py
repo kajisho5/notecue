@@ -5,10 +5,15 @@
 外部のファイル（書体・画像・スクリプト）は読み込まない。
 """
 from pathlib import Path
-import html, shutil
+import html, json, shutil
+from PIL import Image
 
 OUT = Path(__file__).parent / "public" / "notecue"
 BASE = "/notecue"
+ROOT = Path(__file__).parent.parent
+SITE = "https://seventh-well.com"
+APP_ID = "6848601480"
+STORE = {"ja": f"https://apps.apple.com/jp/app/id{APP_ID}", "en": f"https://apps.apple.com/app/id{APP_ID}"}
 CONTACT = "info@seventh-well.com"
 UPDATED = {"ja": "2026年12月17日", "en": "December 17, 2026"}
 
@@ -32,6 +37,10 @@ a{color:inherit;text-underline-offset:3px}
 a:focus-visible{outline:3px solid var(--fg);outline-offset:3px;border-radius:6px}
 nav.links{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 8px}
 nav.links a{display:inline-block;padding:11px 20px;border-radius:999px;background:var(--face);text-decoration:none;font-weight:600;font-size:16px}
+a.store{display:inline-block;padding:14px 26px;border-radius:999px;background:var(--fg);color:var(--bg);text-decoration:none;font-weight:700;font-size:17px}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:30px 0 8px}
+.shots img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}
+ol{padding-left:1.4em;margin:0 0 12px}
 footer{margin-top:64px;padding-top:20px;padding-bottom:44px;border-top:1px solid var(--line);color:var(--sub);font-size:14px}
 footer a{margin-right:16px}
 """
@@ -55,6 +64,44 @@ def url(lang, page=""):
     return f"{prefix}/{page}/" if page else f"{prefix}/"
 
 
+def structured(lang):
+    """検索エンジンに、アプリの名前・対応する端末・価格を伝える（schema.org）。評価はまだ無いので書かない。"""
+    data = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NoteCue",
+            "description": T[lang]["desc"], "applicationCategory": "BusinessApplication",
+            "operatingSystem": "iOS 26, iPadOS 26", "url": SITE + url(lang), "downloadUrl": STORE[lang],
+            "image": f"{SITE}{BASE}/img/og-{lang}.png", "inLanguage": ["ja", "en"],
+            "author": {"@type": "Organization", "name": "SEVENTHWELL", "url": SITE + "/"},
+            "offers": {"@type": "Offer", "price": "500", "priceCurrency": "JPY"}}
+    return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + "</script>\n"
+
+
+def shots(lang):
+    alts = {"ja": ["発表者ノートを大きな文字で表示した画面", "取り込んだパワポの一覧", "残り時間がオレンジ色で出ている画面"],
+            "en": ["Speaker notes shown in large text", "The list of imported PowerPoint files", "The time left, shown in orange"]}[lang]
+    return '<div class="shots">' + "".join(
+        f'<img src="{BASE}/img/{lang}-{i}.webp" width="600" height="1304" alt="{a}">' for i, a in enumerate(alts, 1)) + "</div>"
+
+
+def images():
+    out = OUT / "img"
+    out.mkdir()
+    for lang, loc in (("ja", "ja"), ("en", "en-US")):
+        folder = ROOT / "docs/appstore/screenshots" / loc / "iphone"
+        for i, name in enumerate(("01-notes", "02-pick", "03-time"), 1):
+            im = Image.open(folder / f"{name}.png").convert("RGB")
+            im.resize((600, round(im.height * 600 / im.width)), Image.LANCZOS).save(out / f"{lang}-{i}.webp", quality=82)
+        head = Image.open(ROOT / "docs/appstore/creative" / loc / "header.png").convert("RGB")
+        w = round(head.height * 1200 / 630)
+        x = (head.width - w) // 2
+        head.crop((x, 0, x + w, head.height)).resize((1200, 630), Image.LANCZOS).save(out / f"og-{lang}.png", optimize=True)
+
+
+def sitemap():
+    rows = "".join(f"  <url><loc>{SITE}{url(lang, name)}</loc></url>\n" for lang, name in PAGES)
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + rows + "</urlset>\n")
+
+
 def page(lang, name, title, body):
     t = T[lang]
     other = "ja" if lang == "en" else "en"
@@ -66,10 +113,21 @@ def page(lang, name, title, body):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(full)}</title>
 <meta name="description" content="{html.escape(t['desc'])}">
-<link rel="canonical" href="https://seventh-well.com{url(lang, name)}">
-<link rel="alternate" hreflang="ja" href="https://seventh-well.com{url('ja', name)}">
-<link rel="alternate" hreflang="en" href="https://seventh-well.com{url('en', name)}">
-<link rel="stylesheet" href="{BASE}/style.css">
+<link rel="canonical" href="{SITE}{url(lang, name)}">
+<link rel="alternate" hreflang="ja" href="{SITE}{url('ja', name)}">
+<link rel="alternate" hreflang="en" href="{SITE}{url('en', name)}">
+<link rel="alternate" hreflang="x-default" href="{SITE}{url('en', name)}">
+<meta name="apple-itunes-app" content="app-id={APP_ID}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NoteCue">
+<meta property="og:title" content="{html.escape(full)}">
+<meta property="og:description" content="{html.escape(t['desc'])}">
+<meta property="og:url" content="{SITE}{url(lang, name)}">
+<meta property="og:image" content="{SITE}{BASE}/img/og-{lang}.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+{structured(lang) if name == "" else ""}<link rel="stylesheet" href="{BASE}/style.css">
 </head>
 <body>
 <header>
@@ -91,27 +149,49 @@ def page(lang, name, title, body):
 MAIL = f'<a href="mailto:{CONTACT}">{CONTACT}</a>'
 
 PAGES = {
-    ("ja", ""): ("NoteCue：パワポのノートを大きく読むカンペ", f"""
+    ("ja", ""): ("NoteCue：パワポの発表者ノートを iPhone で見るカンペアプリ", f"""
 <h1>パワポのノートを、<br>大きな文字で。</h1>
 <p class="lead">NoteCue は、パワポ（.pptx）の発表者ノートを iPhone・iPad で大きく読むためのカンペアプリです。演台に置いて、話しながら目を落とすだけ。</p>
+<p><a class="store" href="{STORE['ja']}">App Store で見る</a></p>
+{shots("ja")}
+<h2>できること</h2>
 <ul>
 <li>パワポのファイルを選ぶだけで、スライドごとのノートを取り出します</li>
 <li>「次へ」「前へ」の大きなボタンか、左右のスワイプでめくれます</li>
 <li>持ち時間を入れると、残り時間を色と文字で知らせます</li>
 <li>資料は端末の中だけに保存します。どこにも送りません</li>
 </ul>
+<h2>パワポの発表者ノートを iPhone で見るには</h2>
+<ol>
+<li>PowerPoint の「ノート」欄に、話す内容を書いて .pptx で保存します</li>
+<li>ファイルを iPhone の「ファイル」アプリか iCloud Drive に入れます</li>
+<li>NoteCue で「パワポを選ぶ」を押して、そのファイルを選びます</li>
+<li>1枚目のノートが大きな文字で出ます。「次へ」でめくります</li>
+</ol>
+<p>パソコンとつなぐ必要はありません。パソコンのスライドは動きません。カンペは手元でめくります。</p>
 <nav class="links"><a href="{BASE}/support/">サポート</a><a href="{BASE}/privacy/">プライバシーポリシー</a></nav>
 <p class="sub">iPhone・iPad・iPhone Duo 用（iOS 26 以降）。App Store で買い切り。</p>
 """),
-    ("en", ""): ("NoteCue: Speaker notes in large text", f"""
+    ("en", ""): ("NoteCue: Read PowerPoint speaker notes on iPhone and iPad", f"""
 <h1>Your speaker notes,<br>in large text.</h1>
 <p class="lead">NoteCue shows the speaker notes from your PowerPoint (.pptx) slides in large text on iPhone and iPad. Leave it on the lectern and glance down as you talk.</p>
+<p><a class="store" href="{STORE['en']}">View on the App Store</a></p>
+{shots("en")}
+<h2>What it does</h2>
 <ul>
 <li>Choose a PowerPoint file and NoteCue pulls out the notes for each slide</li>
 <li>Turn pages with big Next and Back buttons or a swipe</li>
 <li>Set a talk time and see how much is left, in color and in words</li>
 <li>Your slides stay on your device. Nothing is sent anywhere</li>
 </ul>
+<h2>How to read PowerPoint speaker notes on iPhone</h2>
+<ol>
+<li>Write what you will say in the Notes area in PowerPoint and save the file as .pptx</li>
+<li>Put the file in the Files app or iCloud Drive on your iPhone</li>
+<li>In NoteCue, choose the file</li>
+<li>The notes for the first slide appear in large text. Tap Next to turn the page</li>
+</ol>
+<p>There is nothing to connect to your computer. NoteCue does not move the slides there, so you turn your notes by hand.</p>
 <nav class="links"><a href="{BASE}/en/support/">Support</a><a href="{BASE}/en/privacy/">Privacy Policy</a></nav>
 <p class="sub">For iPhone, iPad and iPhone Duo (iOS 26 or later). A one-time purchase on the App Store.</p>
 """),
@@ -195,6 +275,8 @@ def main():
         folder = OUT / ("en" if lang == "en" else "") / name
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "index.html").write_text(page(lang, name, title, body.strip()), encoding="utf-8")
+    images()
+    (OUT / "sitemap.xml").write_text(sitemap(), encoding="utf-8")
     print("wrote", sorted(str(p.relative_to(OUT)) for p in OUT.rglob("*") if p.is_file()))
 
 

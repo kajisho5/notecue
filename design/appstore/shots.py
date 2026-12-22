@@ -21,7 +21,7 @@ FONT_EN = ("/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf", 0)
 
 # (ファイル名, 材料の画面, 見た目, 日本語の見出し, 英語の見出し)
 SCENES = [
-    ("01-notes", "S-02", "light", "ノートを、大きく。", "Your notes.\nBig."),
+    ("01-notes", "S-02", "light", "パワポのノートを、\n大きく。", "PowerPoint\nnotes. Big."),
     ("02-pick", "S-01", "light", "パワポを\n選ぶだけ。", "Just pick your\nPowerPoint."),
     ("03-time", "S-02-warn", "light", "残り時間が、\nひと目で。", "Time left,\nat a glance."),
     ("04-size", "S-03", "light", "文字の大きさは、\n好みで。", "Text size,\nyour way."),

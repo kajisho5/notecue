@@ -18,7 +18,7 @@
 
 ## 日本語
 
-**サブタイトル（30字以内）**：パワポのノートを大きく読むカンペ
+**サブタイトル（30字以内）**：パワポの原稿を大きく表示・タイマーつき
 
 **宣伝文（170字以内）**
 
@@ -31,7 +31,7 @@ NoteCue は、パワポの「発表者ノート」を iPhone・iPad で大きく
 パワポ（.pptx）のファイルを選ぶと、スライドごとのノートを取り出して、大きな文字で表示します。演台に置いて、話しながら一瞬だけ目を落とす。そのための画面です。
 
 ■ できること
-・ノートを大きな文字で表示。太字の段落は太字のまま
+・ノートを大きな文字で表示。短いノートは、画面に入る範囲でさらに大きく。太字の段落は太字のまま
 ・「次へ」「前へ」の大きなボタンか、左右のスワイプでめくる
 ・文字の大きさと行の間隔を、表示中に変えられる
 ・持ち時間を入れると残り時間を表示。残り2分を切るとオレンジ、過ぎると赤。色だけでなく記号と文字でも知らせます
@@ -53,11 +53,11 @@ NoteCue は、パワポの「発表者ノート」を iPhone・iPad で大きく
 
 サンプルの資料が入っているので、すぐに試せます。
 
-**キーワード（100バイト以内・1語は3文字以上）**：カンペ,プロンプター,発表者ノート,パワポ,プレゼン,スピーチ,pptx,PowerPoint
+**キーワード（100バイト以内・1語は3文字以上）**：プロンプター,プレゼン,スピーチ,pptx,スライド,セミナー,テレプロンプター
 
 ## English
 
-**Subtitle (30 characters)**: Speaker notes in large text
+**Subtitle (30 characters)**: Big cue cards for your slides
 
 **Promotional text (170 characters)**
 
@@ -70,7 +70,7 @@ NoteCue shows the speaker notes from your PowerPoint slides in large text on you
 Choose a PowerPoint (.pptx) file and NoteCue pulls out the notes for each slide. Leave it on the lectern and glance down while you talk. That is all the screen is for.
 
 What you can do
-• Read your notes in large text. Bold paragraphs stay bold
+• Read your notes in large text. Short notes grow to fill the screen. Bold paragraphs stay bold
 • Turn pages with big Next and Back buttons or a swipe
 • Change the text size and line spacing while you present
 • Set a talk time to see how much is left. It turns orange under two minutes and red when you run over, with a symbol and words as well as color
@@ -92,7 +92,7 @@ Good to know
 
 Sample slides are included, so you can try it right away.
 
-**Keywords (100 characters)**: teleprompter,speaker notes,powerpoint,pptx,presentation,speech,cue,prompter,slides,talk,lecture
+**Keywords (100 characters)**: teleprompter,pptx,presentation,presenter,speech,prompter,timer,lecture,script,talk,podium
 
 ## 審査メモ（英語で入れる）
 
