@@ -1,0 +1,82 @@
+{
+  "background": "gradient:#FF8B3E,#EE4F16",
+  "darkBackground": "gradient:#3B1B0D,#170903",
+  "groups": [
+    {
+      "name": "Text",
+      "props": {
+        "specular": false,
+        "shadow": {
+          "kind": "none",
+          "opacity": 0
+        },
+        "translucency": {
+          "enabled": false,
+          "value": 0.5
+        }
+      },
+      "layers": [
+        {
+          "file": "src/lines.svg",
+          "name": "Lines",
+          "props": {
+            "glass": false
+          }
+        },
+        {
+          "file": "src/fold.svg",
+          "name": "Fold",
+          "props": {
+            "glass": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Card",
+      "props": {
+        "specular": true,
+        "shadow": {
+          "kind": "neutral",
+          "opacity": 0.4
+        },
+        "translucency": {
+          "enabled": false,
+          "value": 0.5
+        }
+      },
+      "layers": [
+        {
+          "file": "src/card.svg",
+          "name": "Card",
+          "props": {
+            "glass": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Back card",
+      "props": {
+        "specular": true,
+        "shadow": {
+          "kind": "neutral",
+          "opacity": 0.3
+        },
+        "translucency": {
+          "enabled": false,
+          "value": 0.5
+        }
+      },
+      "layers": [
+        {
+          "file": "src/back.svg",
+          "name": "Back card",
+          "props": {
+            "glass": true
+          }
+        }
+      ]
+    }
+  ]
+}

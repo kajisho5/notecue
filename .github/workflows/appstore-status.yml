@@ -1,0 +1,33 @@
+# App Store：審査の状態を読むだけ（scripts/asc_status.py）。何も書き換えない。
+# 動かし方：main に入ったあとは Actions の「appstore-status」→ Run workflow。
+#           その前は、作業ブランチで docs/appstore/status-request.txt を変えて push。
+name: appstore-status
+
+on:
+  push:
+    branches: [kajisho5/keen-galileo-1zemy5]
+    paths: [docs/appstore/status-request.txt]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  status:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Python の道具（PyJWT 2.15.1、cryptography 50.0.2）
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet "PyJWT==2.15.1" "cryptography==50.0.2"
+      - name: 審査の状態を読む
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" -I scripts/asc_status.py

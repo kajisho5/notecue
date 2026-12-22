@@ -1,0 +1,20 @@
+# 作業ブランチから、サポートとプライバシーポリシーのページを公開する（main に入るまでの間）。
+# site/deploy-request.txt を書き換えて push すると動く。プルリクエストでは動かさない。
+name: deploy-site（依頼）
+
+on:
+  push:
+    branches: [kajisho5/keen-galileo-1zemy5]
+    paths: [site/deploy-request.txt]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    uses: kajisho5/tower/.github/workflows/deploy-workers.yml@main
+    with:
+      working-directory: site
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

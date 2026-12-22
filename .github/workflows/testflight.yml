@@ -1,0 +1,26 @@
+# TestFlight に送る（kajisho5/runway の共通の仕組みを呼ぶ。手順は runway の docs/playbook.md）。
+# 動かし方：Actions の「testflight」→ Run workflow。または iOS/testflight-request.txt に1行足して push。
+name: testflight
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, kajisho5/keen-galileo-1zemy5]
+    paths: [iOS/testflight-request.txt]
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    uses: kajisho5/runway/.github/workflows/apple-testflight.yml@main
+    with:
+      bundle_id: io.github.kajisho5.notecue
+      working_directory: iOS
+      project: NoteCue.xcodeproj
+      scheme: NoteCue
+      # iPhone Duo に必要な iOS 27.1 SDK 以降を使う（runway の既定は macos-15・Xcode 26）。
+      runner: xcode-27
+      xcode: "27"
+      pre_build: (which xcodegen || brew install xcodegen) && xcodegen generate
+    secrets: inherit

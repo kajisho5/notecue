@@ -2,7 +2,7 @@
 
 パワポ（pptx）の発表者ノートを iPhone・iPad・iPhone Duo で大きく読むカンペアプリ。App Store で買い切り。
 
-**最初に `docs/HANDOFF.md` を読むこと。** 今は設計の段階で、実装はまだ承認されていない。
+**最初に `docs/HANDOFF.md` を読むこと。** バージョン 1.0.0 は公開済み（2026-12-19）。
 
 - 設計書：`docs/design-spec.md`
 - デザインの決まり：`DESIGN.md`
