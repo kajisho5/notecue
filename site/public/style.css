@@ -1,25 +1,65 @@
-:root{color-scheme:light dark;--bg:#fff;--fg:#111;--sub:#5c5c62;--line:#d9d9de;--face:#ededf0}
-@media (prefers-color-scheme:dark){:root{--bg:#000;--fg:#f5f5f7;--sub:#a1a1a8;--line:#333338;--face:#1c1c1f}}
-*{box-sizing:border-box}
+:root{color-scheme:light;--fg:#000;--sub:#55555b;--line:#d4d4d9;--face:#edeff2;--orange:#f2571c;--pale:#ffd2b8;--wash:#ffe9dc}
+*{box-sizing:border-box;margin:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.8 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Segoe UI",sans-serif}
-main,header,footer{max-width:680px;margin:0 auto;padding:0 22px}
-header{display:flex;justify-content:space-between;align-items:center;padding-top:22px;padding-bottom:22px;border-bottom:1px solid var(--line)}
-header a.brand{font-weight:800;font-size:19px;letter-spacing:.01em;color:inherit;text-decoration:none}
-header a.lang{font-size:15px;color:var(--fg);padding:8px 14px;border-radius:999px;background:var(--face);text-decoration:none}
-h1{font-size:34px;line-height:1.3;margin:44px 0 10px;letter-spacing:-.01em}
-h2{font-size:21px;line-height:1.4;margin:40px 0 8px}
-p,li{margin:0 0 12px}
-ul{padding-left:1.2em;margin:0 0 12px}
-.lead{font-size:19px;color:var(--sub);margin-bottom:26px}
-.sub{color:var(--sub);font-size:15px}
-a{color:inherit;text-underline-offset:3px}
-a:focus-visible{outline:3px solid var(--fg);outline-offset:3px;border-radius:6px}
-nav.links{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 8px}
-nav.links a{display:inline-block;padding:11px 20px;border-radius:999px;background:var(--face);text-decoration:none;font-weight:600;font-size:16px}
-a.store{display:inline-block;padding:14px 26px;border-radius:999px;background:var(--fg);color:var(--bg);text-decoration:none;font-weight:700;font-size:17px}
-.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:30px 0 8px}
-.shots img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}
-ol{padding-left:1.4em;margin:0 0 12px}
-footer{margin-top:64px;padding-top:20px;padding-bottom:44px;border-top:1px solid var(--line);color:var(--sub);font-size:14px}
-footer a{margin-right:16px}
+body{background:#fff;color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","Segoe UI",sans-serif;font-size:17px;line-height:1.8;line-break:strict;text-wrap:pretty}
+img,svg{display:block;max-width:100%;height:auto}
+a{color:inherit;text-underline-offset:4px}
+a:focus-visible{outline:3px solid var(--fg);outline-offset:4px;border-radius:4px}
+h1,h2,h3{line-height:1.35;word-break:auto-phrase;text-wrap:balance}
+.in{max-width:1240px;margin:0 auto;padding-left:32px;padding-right:32px}
+.top{display:flex;justify-content:space-between;align-items:center;padding-top:16px;padding-bottom:16px}
+.top a{display:flex;align-items:center;min-height:44px}
+.brand{gap:11px;font-weight:700;font-size:19px;text-decoration:none}
+.brand img{width:36px;height:36px;border-radius:8.5px}
+.store{display:inline-flex;align-items:center;min-height:56px;padding:0 30px;border-radius:28px;background:#000;color:#fff;font-weight:700;font-size:18px;text-decoration:none;white-space:nowrap}
+.store:focus-visible{border-radius:28px}
+.buy{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.buy span{color:var(--sub);font-size:16px}
+.phone{border:9px solid #000;border-radius:46px;overflow:hidden;background:#fff}
+.phone img{width:100%}
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,600px) 330px;grid-template-rows:auto 1fr;justify-content:space-between;column-gap:60px;padding-top:26px;padding-bottom:76px}
+.hero h1{font-size:clamp(35px,4.7vw,60px);font-weight:800;letter-spacing:-.02em;line-height:1.28}
+.hero .lead{font-size:19px;margin:16px 0 26px;max-width:28em}
+.hero .phone{grid-column:2;grid-row:1/3;position:relative;z-index:1;align-self:start}
+.pc{position:relative;z-index:1;width:100%;max-width:540px;align-self:end;margin-top:44px}
+.beam{position:absolute;inset:0;width:100%;height:100%}
+.row{border-top:1px solid var(--line)}
+.row>.in{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;padding-top:76px;padding-bottom:76px}
+.row h2,.wide h2{font-size:clamp(27px,3.3vw,42px);font-weight:800;letter-spacing:-.01em}
+.row p,.wide p{font-size:18px;margin-top:16px;max-width:31em}
+.crop{height:400px;overflow:hidden;background:var(--face);display:flex;justify-content:center;align-items:flex-start;padding-top:44px}
+.crop .phone{width:326px;flex:none}
+.wide{background:var(--face)}
+.wide>.in{padding-top:76px}
+.tablet{margin-top:44px;height:min(46vw,560px);overflow:hidden}
+.tablet>div{border:12px solid #000;border-radius:34px;overflow:hidden}
+.tablet img{width:100%}
+.steps{list-style:none;padding:0;display:grid;gap:20px;font-size:18px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:2em 1fr;counter-increment:s}
+.steps li:before{content:counter(s);font-weight:800;color:#c23a06}
+.row .note{font-size:16px;color:var(--sub);margin-top:26px}
+.end{background:var(--wash)}
+.foot{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:center;padding-top:22px;padding-bottom:40px;font-size:15px}
+.foot a{display:flex;align-items:center;min-height:44px}
+.foot span{color:var(--sub)}
+.text{max-width:744px;padding-top:36px;padding-bottom:84px}
+.text h1{font-size:clamp(31px,4.4vw,46px);font-weight:800;letter-spacing:-.01em}
+.text .lead{font-size:20px;margin-top:16px}
+.text h2{font-size:25px;font-weight:800;margin-top:60px}
+.text h3{font-size:19px;margin-top:34px}
+.text p{margin-top:10px}
+.text ul{padding-left:1.3em;margin-top:22px}
+.text li{margin-top:12px}
+.text .sub{color:var(--sub);font-size:16px}
+.line{border-top:1px solid var(--line)}
+@media(max-width:1020px){
+.hero{grid-template-columns:minmax(0,1fr);justify-items:center;padding-bottom:60px}
+.hero>div:first-of-type{justify-self:start}
+.pc{align-self:auto;margin-top:40px}
+.hero .phone{grid-column:1;grid-row:auto;width:290px;margin-top:84px}
+.row>.in{grid-template-columns:1fr;gap:32px;padding-top:56px;padding-bottom:56px}
+.wide>.in{padding-top:56px}
+.crop{height:350px;padding-top:34px}.crop .phone{width:276px}
+.tablet{height:auto;margin-top:32px;padding-bottom:56px}.tablet>div{border-width:8px;border-radius:20px}}
+@media(max-width:600px){.in{padding-left:20px;padding-right:20px}.hero{padding-top:14px}.hero .lead,.row p,.wide p,.steps{font-size:17px}.text{padding-top:20px}}
+@media(max-width:360px){.hero h1{font-size:29px}.hero .phone{width:270px}.crop .phone{width:250px}}
