@@ -164,10 +164,7 @@ struct PrompterPage: View {
             .environment(model)
         }
         .background {
-            // iPad に外付けのキーボードをつないだときは、スペースキーでも「次へ」。
-            Button("") { model.goNext() }
-                .keyboardShortcut(.space, modifiers: [])
-                .opacity(0)
+            TurnKeys(next: { model.goNext() }, previous: { model.goPrevious() })
                 .accessibilityHidden(true)
         }
     }

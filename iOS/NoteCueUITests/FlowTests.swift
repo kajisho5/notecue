@@ -7,6 +7,8 @@ final class FlowTests: XCTestCase {
 
     override func setUp() async throws {
         continueAfterFailure = false
+        // 前のテストが途中で落ちても、向きを引きずらない。
+        XCUIDevice.shared.orientation = .portrait
     }
 
     private func launch(_ arguments: [String]) -> XCUIApplication {
@@ -45,6 +47,9 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(isAt(app, 1), "← で前へ")
         app.typeKey(.space, modifierFlags: [])
         XCTAssertTrue(isAt(app, 2), "スペースで次へ")
+        // 1回押したら1枚だけ進む（メニューの割り当てと二重に効かない）。
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertTrue(isAt(app, 2), "1枚だけ進む")
     }
 
     /// 「文字と時間」を出したまま後ろの「一覧」を押すと、一覧に入れ替わる（せまい画面だけ）。

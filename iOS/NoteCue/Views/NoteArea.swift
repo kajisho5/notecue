@@ -9,7 +9,7 @@ struct NoteArea: View {
 
     var body: some View {
         let slide = model.current
-        NoteText(slide: slide, wide: wide, top: model.topParagraph)
+        NoteText(slide: slide, wide: wide)
             .id(slide.id)
             .transition(reduceMotion ? .identity : .push(from: model.movedForward ? .trailing : .leading))
             .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: slide.id)
@@ -35,15 +35,9 @@ private struct NoteText: View {
     @ScaledMetric(relativeTo: .title) private var wideBase: CGFloat = 44
     @AppStorage(DisplayKeys.fitToScreen) private var fitToScreen = true
     @State private var hasMoreBelow = false
-    @State private var top: Int?
+    @State private var paragraphs = ParagraphEdges()
     let slide: Slide
     let wide: Bool
-
-    init(slide: Slide, wide: Bool, top: Int?) {
-        self.slide = slide
-        self.wide = wide
-        _top = State(initialValue: top)
-    }
 
     /// 「文字の大きさ」で選んだ大きさ。「画面に合わせる」のときは、これより小さくはしない。
     private var chosenSize: CGFloat {
@@ -70,27 +64,55 @@ private struct NoteText: View {
     private static let margins: CGFloat = 6 + 28
 
     private func scroll(fontSize: CGFloat) -> some View {
+        ScrollViewReader { reader in
+            scrollView(fontSize: fontSize)
+                .onAppear { restorePosition(reader) }
+                // 向きを変える・iPhone Duo を開閉する・文字の大きさを変えると行の折り返しが変わるので、読んでいた段落へ戻す。
+                .onScrollGeometryChange(for: [CGSize].self) { geometry in
+                    [geometry.containerSize, geometry.contentSize]
+                } action: { _, _ in
+                    restorePosition(reader)
+                }
+        }
+    }
+
+    private func restorePosition(_ reader: ScrollViewProxy) {
+        guard slide.id == model.index, let top = model.topParagraph else { return }
+        reader.scrollTo(top, anchor: .top)
+    }
+
+    /// 指で動かし終えたときに、いちばん上に見えている段落を覚える。
+    private func rememberPosition(_ geometry: ScrollGeometry) {
+        guard slide.id == model.index else { return }
+        let top = paragraphs.firstVisible(below: geometry.visibleRect.minY + geometry.contentInsets.top)
+        model.topParagraph = top == 0 ? nil : top
+    }
+
+    private func scrollView(fontSize: CGFloat) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: fontSize * NoteFit.paragraphGap) {
                 if slide.notes.isEmpty {
                     emptyNote
                 } else {
-                    ForEach(Array(slide.notes.enumerated()), id: \.offset) { _, paragraph in
+                    ForEach(Array(slide.notes.enumerated()), id: \.offset) { index, paragraph in
                         Text(paragraph.text)
                             .font(.system(size: fontSize, weight: paragraph.isBold ? .bold : .medium))
                             .lineSpacing(NoteFit.lineGap(fontSize: fontSize, lineHeight: lineHeight))
                             .fixedSize(horizontal: false, vertical: true)
+                            .id(index)
+                            .onGeometryChange(for: CGFloat.self) { proxy in
+                                proxy.frame(in: .named("note")).maxY
+                            } action: { paragraphs.bottoms[index] = $0 }
                     }
                 }
             }
-            .scrollTargetLayout()
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 6)
             .padding(.bottom, 28)
+            .coordinateSpace(.named("note"))
         }
-        .scrollPosition(id: $top, anchor: .top)
-        .onChange(of: top) { _, newValue in
-            if slide.id == model.index { model.topParagraph = newValue == 0 ? nil : newValue }
+        .onScrollPhaseChange { old, new, context in
+            if new == .idle, old != .animating { rememberPosition(context.geometry) }
         }
         .onScrollGeometryChange(for: Bool.self) { geometry in
             geometry.contentSize.height - geometry.contentOffset.y - geometry.containerSize.height > 12
