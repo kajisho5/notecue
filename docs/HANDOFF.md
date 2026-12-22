@@ -1,42 +1,44 @@
 # 引き継ぎ（Claude Code 向け）
 
-2026-12-17 更新。持ち主は iPhone だけで作業している（Mac・Windows なし）。
+2026-12-22 更新。持ち主は iPhone だけで作業している（Mac・Windows なし）。
 
-## 今の状態（2026-12-17 の夜）
+## 今の状態（2026-12-22）
 
-- **2026-12-17 に持ち主の「GO」が出た。実装中。**（iPhone Duo の縦の列の案は指定がなかったので、見本どおりの案B＝記号の下に言葉、で進めている）
-- 確かめたこと：
-  - `iOS/Core`：テスト 24件が Linux と CI で通る
-  - アプリ本体：Xcode 27.3 と 26.6 の両方でビルドが通る。画面写真のテストは Xcode 26（iPhone・iPad）で全部成功
-  - TestFlight：最初の送信が成功し、持ち主の iPhone で動いた（runway の仕組みを `runner: xcode-27` で呼ぶ）
-  - 小さな絵：WKWebView では pptx を描けない（試作で確認）。「スライドの中のいちばん大きい画像」を目印にする形に決定
-  - ページ：https://seventh-well.com/notecue/ （日英の紹介・サポート・プライバシーポリシー）を公開済み。tower の `projects/notecue.toml` で鍵を配っている
-- iPhone Duo の縦の列（案B）は、Xcode 27 のシミュレータの画面写真で確かめた（ビルド 4）。タイマーは縦の列では必ず2段にしている（3段だとバーの高さで切れる）
-- 見直しの指摘の直しも、画面写真で確かめた。持ち主が実機（TestFlight）でダークのスイッチを確認済み
-- まだ確かめていないこと：実機の iPhone Duo と iPad での動き、取り込みの「やめる」、外付けキーボードの操作（シミュレータの画面写真では見られない）
-- CI の Mac は順番待ちが 20〜75分ある。PR のブランチに push すると ci がやり直しになるので、push はまとめる
+- **バージョン 1.0.0（ビルド 4）は審査を通過し、2026-12-19 に公開済み**（¥500。Apple ID 6848601480）
+- 審査の経過：12-18 に提出 → 同日「Guideline 2.1 - Information Needed」（新しいアプリへの問い合わせ）→ 実機の画面収録を添えて返信 → 通過。返信文は `docs/appstore/review-reply.md`
+- App Store Connect に 1.0.1 の枠がある（12-20 に作られた。Claude が作ったものではない）
+- 全体を見直し、1.0.1 に入れる直しを作業ブランチに入れた（下の一覧）。CI の結果は Actions の「ci」を見る
+- 審査の状態は `docs/appstore/status-request.txt` を書き換えて push すると読める（`appstore-status`、読むだけ。メッセージの本文は読めない）
+- まだ確かめていないこと：実機の iPhone Duo と iPad での動き、ファイルアプリからのドラッグ＆ドロップ、取り込みの「やめる」、実物のクリッカー
+- CI の Mac は順番待ちが 20〜75分ある。`iOS/` を push すると ci がやり直しになるので、push はまとめる
 
-## 審査の状況（2026-12-19）
+## 1.0.1 の直し
 
-- 2026-12-18：バージョン 1.0.0（ビルド 4）を審査に提出 → 同日「Guideline 2.1 - Information Needed」（新しいアプリへの問い合わせ。不具合の指摘ではない）
-- 答えは審査メモ（`docs/appstore/listing.json` の review.notes）に入れて反映済み。返信文は `docs/appstore/review-reply.md`
-- 2026-12-19：持ち主が、実機の画面収録を添えて返信を送った。Apple の返事待ち
-- 返事が来たら、持ち主に文面を見せてもらう（審査のやり取りはこちらから読めない）
+- クリッカーが送る Page Down／Page Up でめくれるようにした（説明文に「クリッカー」とあるのに、矢印とスペースしか受けていなかった）
+- アプリが終了されても、開いていた資料から始まる（設計書5章「状態の保存」どおり）。本文の縦の位置と開いていたシートは、終了のあとは戻さない
+- 向きの変更・iPhone Duo の開閉で、読んでいた段落を保つ
+- 「文字と時間」を出したまま「一覧」を押すと、一覧に入れ替わる。Esc はシートが開いていればシートだけを閉じる
+- 最後のスライドで払う・スペースを押すだけでタイマーが動き出すのを止めた
+- サンプルを続けて押しても2つ作らない。サンプルを開けなかったときはエラーを出す
+- 「続きは下へ」の目印を、前のスライドから引きずらない作りにした
+- ドラッグ＆ドロップは、ファイルの場所だけでなく中身で届いた場合も受ける
+- プライバシーの申告ファイル（`PrivacyInfo.xcprivacy`、UserDefaults の理由 CA92.1）を入れた
+- 動きのテスト `FlowTests` を足した
 
 ## 次にやること（順番どおり）
 
-1. CI の画面写真（artifact `screens-…`）で、iPhone Duo の縦の列と、上の「まだ確かめていないこと」を見る。ずれは直す
-2. design-check-skill で実物の画面写真を監査する
-3. App Store 用の画面写真を作る：`python3 design/appstore/shots.py <CI の画面写真のフォルダ>` → `docs/appstore/listing.json` の `screenshots.sets` に書く（言語ごとの組は `"locale"` を付ける）
-4. `docs/appstore/prepare-request.txt` を書いて push → App Store Connect に文面・価格・配る国・画面写真・ビルドが入る（審査には出さない）
-5. 持ち主に、審査の前の手作業（下の「持ち主に Apple 側で頼むこと」）を頼む。審査に出すボタンは持ち主が押す
+1. CI の結果を見て、失敗を直す
+2. `iOS/testflight-request.txt` に1行足して push → TestFlight に送る → 持ち主が実機で確かめる
+3. `docs/appstore/listing.json` の `build` を新しい番号にして、`docs/appstore/prepare-request.txt` を書き換えて push（文面・画面写真・ビルドが 1.0.1 に入る。審査には出さない）
+4. 持ち主が「審査用に追加」→「審査へ提出」。通過後の公開も手動（releaseType MANUAL）
+5. main へのマージは、持ち主の「マージして」を待つ
 
 ## runway につなぐ（済み・2026-12-17）
 
 - runway の `repos.txt` に `kajisho5/notecue` を足した（鍵の配布 sync-secrets は成功）
 - Actions「apple-bundle-id」で Bundle ID `io.github.kajisho5.notecue` を登録した（成功）
-- App Store Connect のアプリ記録は、持ち主が作ったと連絡あり（名前 NoteCue、SKU `notecue`）。Claude 側ではまだ確かめていない。最初の TestFlight 送信で分かる
-- TestFlight に送るには `iOS/testflight-request.txt` を足して push する（まだ送っていない。Mac でのビルドが通ってから）
+- App Store Connect のアプリ記録は持ち主が作った（名前 NoteCue、SKU `notecue`）
+- TestFlight に送るには `iOS/testflight-request.txt` に1行足して push する
 
 ## 持ち主が決めたこと（2026-12-17）
 
