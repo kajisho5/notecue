@@ -14,6 +14,8 @@ struct SlideListView: View {
                     row(slide)
                         .id(slide.id)
                         .listRowSeparator(.hidden)
+                        // iPhone Duo でも、絵が選択中の印からはみ出さないように余白を決めておく。
+                        .listRowInsets(EdgeInsets(top: 6, leading: 20, bottom: 6, trailing: 20))
                         .listRowBackground(
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
                                 .fill(slide.id == model.index ? Color.selectedRow : Color.clear)

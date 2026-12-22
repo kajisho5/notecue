@@ -37,7 +37,7 @@ struct AppCommands: Commands {
             Button(L.menuPreviousSlide) { prompter?.goPrevious() }
                 .keyboardShortcut(.leftArrow, modifiers: [])
                 .disabled(prompter?.canGoPrevious != true)
-            Button(L.slideList) { prompter?.sheet = .slideList }
+            Button(L.slideList) { prompter?.present(.slideList) }
                 .keyboardShortcut("l", modifiers: .command)
                 .disabled(prompter == nil || prompter?.showsListColumn == true)
             Divider()
@@ -47,7 +47,7 @@ struct AppCommands: Commands {
             Button(L.menuSmallerText) { textScaleIndex = max(textScaleIndex - 1, 0) }
                 .keyboardShortcut("-", modifiers: .command)
                 .disabled(prompter == nil || textScaleIndex <= 0)
-            Button(L.menuTextAndTime) { prompter?.sheet = .display }
+            Button(L.menuTextAndTime) { prompter?.present(.display) }
                 .disabled(prompter == nil)
             Divider()
             Button(L.menuClosePrompter) { prompter?.escape() }

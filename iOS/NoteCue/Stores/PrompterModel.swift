@@ -19,6 +19,26 @@ final class PrompterModel {
     }
 
     var sheet: Sheet?
+    /// 今のシートが閉じ終わったら開くシート。
+    @ObservationIgnored private var pendingSheet: Sheet?
+
+    /// シートを開く。別のシートが出ているときは、それを閉じ終えてから開く（そのまま差し替えても、新しいシートは出ない）。
+    func present(_ next: Sheet) {
+        if sheet == nil {
+            sheet = next
+        } else if sheet != next {
+            pendingSheet = next
+            sheet = nil
+        }
+    }
+
+    /// シートが閉じ終わったとき。
+    func sheetDidDismiss() {
+        guard let next = pendingSheet else { return }
+        pendingSheet = nil
+        sheet = next
+    }
+
     /// 本文のいちばん上に見えている段落。向きを変えたり iPhone Duo を開閉したりしても、同じ所から読めるようにする。
     @ObservationIgnored var topParagraph: Int?
     /// 広い画面で、左の列にスライド一覧が出ている。

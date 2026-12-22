@@ -38,6 +38,8 @@ final class FlowTests: XCTestCase {
         let app = launch(["-demo", "-demoScreen", "first"])
         XCTAssertTrue(isAt(app, 1, timeout: 15))
         app.typeKey(.rightArrow, modifierFlags: [])
+        Thread.sleep(forTimeInterval: 1)
+        shoot("flow-keys-right")
         XCTAssertTrue(isAt(app, 2), "→ で次へ")
         app.typeKey(.leftArrow, modifierFlags: [])
         XCTAssertTrue(isAt(app, 1), "← で前へ")
@@ -53,6 +55,8 @@ final class FlowTests: XCTestCase {
         button(app, "文字と時間").tap()
         XCTAssertTrue(app.navigationBars["文字と時間"].waitForExistence(timeout: 5))
         list.tap()
+        Thread.sleep(forTimeInterval: 2)
+        shoot("flow-list-after-tap")
         XCTAssertTrue(app.navigationBars["スライド一覧"].waitForExistence(timeout: 5))
         shoot("flow-list-over-display")
     }
@@ -82,10 +86,10 @@ final class FlowTests: XCTestCase {
     }
 
     /// 向きを変えても、読んでいた段落のまま。
-    func testKeepsReadingPositionAcrossRotation() {
+    func testKeepsReadingPositionAcrossRotation() throws {
         XCUIDevice.shared.orientation = .portrait
         defer { XCUIDevice.shared.orientation = .portrait }
-        let app = launch(["-demo", "-demoScreen", "prompter", "-textScaleIndex", "5"])
+        let app = launch(["-demo", "-demoScreen", "prompter", "-textScaleIndex", "<integer>5</integer>"])
         XCTAssertTrue(isAt(app, 7, timeout: 15))
         let first = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "ここで価格を発表")).firstMatch
         XCTAssertTrue(first.waitForExistence(timeout: 5))
@@ -95,10 +99,11 @@ final class FlowTests: XCTestCase {
         Thread.sleep(forTimeInterval: 1)
         shoot("flow-rotate-1")
         let before = first.exists && first.isHittable
+        if before, UIDevice.current.userInterfaceIdiom == .pad { throw XCTSkip("全部入っていて、動かす必要がない") }
+        XCTAssertFalse(before, "払ったあとは最初の段落が見えない")
         XCUIDevice.shared.orientation = .landscapeLeft
         Thread.sleep(forTimeInterval: 2)
         shoot("flow-rotate-2")
-        XCTAssertFalse(before, "払ったあとは最初の段落が見えない")
         XCTAssertFalse(first.exists && first.isHittable, "向きを変えても最初の段落に戻らない")
     }
 

@@ -38,13 +38,16 @@ TEST_RUNNER_DEMO_LANG="$LANG_CODE" xcodebuild test-without-building \
   -project iOS/NoteCue.xcodeproj -scheme NoteCue \
   -destination "id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" \
   -only-testing:"NoteCueUITests/$ONLY" \
-  -resultBundlePath "$RESULT" -parallel-testing-enabled NO 2>&1 | tail -40
-STATUS=${PIPESTATUS[0]}
+  -resultBundlePath "$RESULT" -parallel-testing-enabled NO > "$RUNNER_TEMP/$OUT.log" 2>&1
+STATUS=$?
+# 落ちた理由と、テストごとの結果を必ず残す。
+grep -E "error: |Test Case .*(passed|failed|skipped)" "$RUNNER_TEMP/$OUT.log" || true
+tail -15 "$RUNNER_TEMP/$OUT.log"
 
 mkdir -p "screens/$OUT"
 xcrun xcresulttool export attachments --path "$RESULT" --output-path "$RUNNER_TEMP/$OUT-raw" || true
 python3 - "$RUNNER_TEMP/$OUT-raw" "screens/$OUT" <<'PY'
-import json, shutil, sys
+import json, re, shutil, sys
 from pathlib import Path
 raw, out = Path(sys.argv[1]), Path(sys.argv[2])
 manifest = raw / "manifest.json"
@@ -52,7 +55,7 @@ if manifest.exists():
     for test in json.loads(manifest.read_text()):
         for a in test.get("attachments", []):
             name = a.get("suggestedHumanReadableName") or a.get("exportedFileName")
-            stem = name.split("_0_")[0].rsplit(".", 1)[0]
+            stem = re.sub(r'[^\w .-]', "", name.split("_0_")[0].rsplit(".", 1)[0])  # 保存できない記号を除く
             src = raw / a["exportedFileName"]
             if src.exists() and src.suffix.lower() in (".png", ".txt"):
                 shutil.copy(src, out / f"{stem}{src.suffix.lower()}")

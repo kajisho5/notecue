@@ -50,6 +50,8 @@ struct PrompterScreen: View {
             if wide {
                 NavigationSplitView(columnVisibility: .constant(.all)) {
                     SlideListView(showsCurrent: true)
+                        // 矢印キーは「次へ」「前へ」に使うので、一覧には渡さない。
+                        .focusDisabled(true)
                         .navigationTitle(model.deck.title)
                         .navigationBarTitleDisplayMode(.inline)
                         .toolbar {
@@ -127,7 +129,7 @@ struct PrompterPage: View {
                 // 縦の列があるときは「一覧」も列に入れて、本文の場所を広く取る。
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        model.sheet = .slideList
+                        model.present(.slideList)
                     } label: {
                         BarLabel(title: L.list, systemImage: "list.bullet", vertical: true)
                     }
@@ -138,7 +140,7 @@ struct PrompterPage: View {
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
-                    model.sheet = .display
+                    model.present(.display)
                 } label: {
                     BarLabel(title: L.textAndTime, systemImage: "textformat.size", vertical: verticalBar)
                 }
@@ -154,7 +156,7 @@ struct PrompterPage: View {
         }
         // バーのボタンに付けると、広い画面でボタンが「…」に畳まれて開かないことがあったので、画面の側に付ける。
         // 「文字と時間」を出したまま後ろの「一覧」を押せるので、シートは1か所にまとめて入れ替える。
-        .sheet(item: $model.sheet) { sheet in
+        .sheet(item: $model.sheet, onDismiss: model.sheetDidDismiss) { sheet in
             Group {
                 switch sheet {
                 case .display: DisplaySheet()
@@ -321,7 +323,7 @@ struct SlideBadge: View {
     private var listButton: some View {
         if showsListButton {
             Button {
-                model.sheet = .slideList
+                model.present(.slideList)
             } label: {
                 Label(L.list, systemImage: "list.bullet")
                     .font(.subheadline.weight(.semibold))
